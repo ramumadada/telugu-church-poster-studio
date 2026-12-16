@@ -1,0 +1,578 @@
+[
+  {
+    "id": "sun-psa-95-6",
+    "templateId": "sunday-worship",
+    "labelTe": "ఆరాధన పిలుపు",
+    "labelEn": "Call to Worship",
+    "selection": {
+      "referenceTe": "కీర్తనలు 95:6",
+      "referenceEn": "Psalms 95:6",
+      "textTe": "రండి సాగిలపడి ఆరాధన చేద్దాం. మన సృష్టికర్త యెహోవా ఎదుట మోకరిల్లుదాం.",
+      "textEn": "O come, let us worship and bow down: let us kneel before the LORD our maker.",
+      "source": "irv-te",
+      "bookCode": "19-PSA",
+      "chapter": 95,
+      "verseRange": "6"
+    }
+  },
+  {
+    "id": "sun-psa-100-4",
+    "templateId": "sunday-worship",
+    "labelTe": "కృతజ్ఞతా ఆరాధన",
+    "labelEn": "Thanksgiving Worship",
+    "selection": {
+      "referenceTe": "కీర్తనలు 100:4",
+      "referenceEn": "Psalms 100:4",
+      "textTe": "కృతజ్ఞతతో ఆయన ద్వారాలగుండా ప్రవేశించండి. స్తుతులతో ఆయన ఆవరణాల్లోకి రండి. ఆయనకు ధన్యవాదాలు చెప్పండి. ఆయన నామాన్ని పొగడండి.",
+      "textEn": "Enter into his gates with thanksgiving, and into his courts with praise: be thankful unto him, and bless his name.",
+      "source": "irv-te",
+      "bookCode": "19-PSA",
+      "chapter": 100,
+      "verseRange": "4"
+    }
+  },
+  {
+    "id": "sun-jhn-4-24",
+    "templateId": "sunday-worship",
+    "labelTe": "ఆత్మతో సత్యముతో",
+    "labelEn": "Spirit & Truth",
+    "selection": {
+      "referenceTe": "యోహాను 4:24",
+      "referenceEn": "John 4:24",
+      "textTe": "దేవుడు ఆత్మ కాబట్టి ఆయనను ఆరాధించే వారు ఆత్మతో, సత్యంతో ఆరాధించాలి.",
+      "textEn": "God is a Spirit: and they that worship him must worship him in spirit and in truth.",
+      "source": "irv-te",
+      "bookCode": "43-JHN",
+      "chapter": 4,
+      "verseRange": "24"
+    }
+  },
+  {
+    "id": "sun-psa-122-1",
+    "templateId": "sunday-worship",
+    "labelTe": "ప్రభువు మందిరము",
+    "labelEn": "House of the Lord",
+    "selection": {
+      "referenceTe": "కీర్తనలు 122:1",
+      "referenceEn": "Psalms 122:1",
+      "textTe": "పదండి, యెహోవా మందిరానికి వెళ్దాం, అని ప్రజలు నాతో చెప్పినప్పుడు నేను సంతోషించాను.",
+      "textEn": "I was glad when they said unto me, Let us go into the house of the LORD.",
+      "source": "irv-te",
+      "bookCode": "19-PSA",
+      "chapter": 122,
+      "verseRange": "1"
+    }
+  },
+  {
+    "id": "fast-jol-2-12",
+    "templateId": "fasting-prayer",
+    "labelTe": "ఉపవాస పశ్చాత్తాపం",
+    "labelEn": "Return With Fasting",
+    "selection": {
+      "referenceTe": "యోవేలు 2:12",
+      "referenceEn": "Joel 2:12",
+      "textTe": "యెహోవా ఇలా అంటున్నాడు, “ఇప్పుడైనా, ఉపవాసముండి కన్నీళ్ళు కారుస్తూ దుఃఖిస్తూ హృదయపూర్వకంగా నాదగ్గరికి తిరిగి రండి.”",
+      "textEn": "Therefore also now, saith the LORD, turn ye even to me with all your heart, and with fasting, and with weeping, and with mourning:",
+      "source": "irv-te",
+      "bookCode": "29-JOL",
+      "chapter": 2,
+      "verseRange": "12"
+    }
+  },
+  {
+    "id": "fast-isa-58-6",
+    "templateId": "fasting-prayer",
+    "labelTe": "దేవునికిష్టమైన ఉపవాసం",
+    "labelEn": "True Fasting",
+    "selection": {
+      "referenceTe": "యెషయా 58:6",
+      "referenceEn": "Isaiah 58:6",
+      "textTe": "నేను ఆమోదించే ఉపవాసం ఏదంటే, దుర్మార్గపు బంధకాలను విప్పడం, కాడిమాను మోకులు తీసేయడం, అణగారిన వారిని విడిపించడం, ప్రతి కాడినీ విరగగొట్టడం.",
+      "textEn": "Is not this the fast that I have chosen? to loose the bands of wickedness, to undo the heavy burdens, and to let the oppressed go free, and that ye break every yoke?",
+      "source": "irv-te",
+      "bookCode": "23-ISA",
+      "chapter": 58,
+      "verseRange": "6"
+    }
+  },
+  {
+    "id": "fast-2ch-7-14",
+    "templateId": "fasting-prayer",
+    "labelTe": "తగ్గింపు ప్రార్థన",
+    "labelEn": "Humble Prayer",
+    "selection": {
+      "referenceTe": "2 దినవృత్తాంతములు 7:14",
+      "referenceEn": "2 Chronicles 7:14",
+      "textTe": "నా పేరు పెట్టుకున్న నా ప్రజలు తమని తాము తగ్గించుకుని, ప్రార్థన చేసి, నన్ను వెతికి, తమ దుష్టత్వాన్ని విడిచి నన్ను వేడుకుంటే, నేను పరలోకం నుండి వారి ప్రార్థన విని, వారి పాపాన్ని క్షమించి, వారి దేశాన్ని స్వస్థపరుస్తాను.",
+      "textEn": "If my people, which are called by my name, shall humble themselves, and pray, and seek my face, and turn from their wicked ways; then will I hear from heaven, and will forgive their sin, and will heal their land.",
+      "source": "irv-te",
+      "bookCode": "14-2CH",
+      "chapter": 7,
+      "verseRange": "14"
+    }
+  },
+  {
+    "id": "fast-mat-6-17-18",
+    "templateId": "fasting-prayer",
+    "labelTe": "రహస్య ఉపవాసం",
+    "labelEn": "Secret Fasting",
+    "selection": {
+      "referenceTe": "మత్తయి 6:17-18",
+      "referenceEn": "Matthew 6:17-18",
+      "textTe": "నువ్వు ఉపవాసం ఉన్నపుడు ఉపవాసమున్నట్టు మనుషులకి కనబడాలని కాకుండా, ఏకాంతంలో ఉన్న తండ్రికే కనబడాలని, తలకు నూనె రాసుకుని ముఖం కడుక్కో. అప్పుడు ప్రజలకు కాక, రహస్యంలో ఉన్న నీ తండ్రికే కనబడతావు. అప్పుడు రహస్యంలో చూస్తున్న నీ తండ్రి నీకు ప్రతిఫలమిస్తాడు.",
+      "textEn": "But thou, when thou fastest, anoint thine head, and wash thy face; That thou appear not unto men to fast, but unto thy Father which is in secret: and thy Father, which seeth in secret, shall reward thee openly.",
+      "source": "irv-te",
+      "bookCode": "40-MAT",
+      "chapter": 6,
+      "verseRange": "17-18"
+    }
+  },
+  {
+    "id": "night-psa-63-6",
+    "templateId": "all-night-prayer",
+    "labelTe": "రాత్రి జాగరణ ధ్యానం",
+    "labelEn": "Night Watch Meditation",
+    "selection": {
+      "referenceTe": "కీర్తనలు 63:6",
+      "referenceEn": "Psalms 63:6",
+      "textTe": "రాత్రి జాముల్లో నా పడక మీద ఉండి నీ గురించి ధ్యానం చేస్తాను.",
+      "textEn": "When I remember thee upon my bed, and meditate on thee in the night watches.",
+      "source": "irv-te",
+      "bookCode": "19-PSA",
+      "chapter": 63,
+      "verseRange": "6"
+    }
+  },
+  {
+    "id": "night-luk-6-12",
+    "templateId": "all-night-prayer",
+    "labelTe": "రాత్రంతయు ప్రార్థన",
+    "labelEn": "All-Night Prayer",
+    "selection": {
+      "referenceTe": "లూకా 6:12",
+      "referenceEn": "Luke 6:12",
+      "textTe": "ఆ రోజుల్లో ఆయన ప్రార్థన చేయడానికి కొండకు వెళ్ళి దేవునికి ప్రార్థన చేయడంలో రాత్రంతా గడిపాడు.",
+      "textEn": "And it came to pass in those days, that he went out into a mountain to pray, and continued all night in prayer to God.",
+      "source": "irv-te",
+      "bookCode": "42-LUK",
+      "chapter": 6,
+      "verseRange": "12"
+    }
+  },
+  {
+    "id": "night-psa-119-62",
+    "templateId": "all-night-prayer",
+    "labelTe": "అర్ధరాత్రి స్తుతి",
+    "labelEn": "Midnight Praise",
+    "selection": {
+      "referenceTe": "కీర్తనలు 119:62",
+      "referenceEn": "Psalms 119:62",
+      "textTe": "న్యాయమైన నీ విధులనుబట్టి నీకు కృతజ్ఞతాస్తుతులు చెల్లించడానికి అర్థరాత్రివేళ నేను నిద్ర లేస్తున్నాను.",
+      "textEn": "At midnight I will rise to give thanks unto thee because of thy righteous judgments.",
+      "source": "irv-te",
+      "bookCode": "19-PSA",
+      "chapter": 119,
+      "verseRange": "62"
+    }
+  },
+  {
+    "id": "night-psa-121-4",
+    "templateId": "all-night-prayer",
+    "labelTe": "నిద్రపోని కాపరి",
+    "labelEn": "Sleepless Keeper",
+    "selection": {
+      "referenceTe": "కీర్తనలు 121:4",
+      "referenceEn": "Psalms 121:4",
+      "textTe": "ఇశ్రాయేలు ప్రజల సంరక్షకుడు కునికిపాట్లు పడడు, నిద్రపోడు.",
+      "textEn": "Behold, he that keepeth Israel shall neither slumber nor sleep.",
+      "source": "irv-te",
+      "bookCode": "19-PSA",
+      "chapter": 121,
+      "verseRange": "4"
+    }
+  },
+  {
+    "id": "house-psa-127-1",
+    "templateId": "house-dedication",
+    "labelTe": "యెహోవా కట్టని యిల్లు",
+    "labelEn": "Lord Builds the House",
+    "selection": {
+      "referenceTe": "కీర్తనలు 127:1",
+      "referenceEn": "Psalms 127:1",
+      "textTe": "యెహోవా ఇల్లు కట్టించకపోతే దాన్ని కట్టే వారు పాటుబడడం వ్యర్ధం. యెహోవా పట్టణానికి కావలిగా ఉండకపోతే దాన్ని కాపలా కాసేవాళ్ళు నిలబడి ఉండడం వ్యర్ధం.",
+      "textEn": "Except the LORD build the house, they labour in vain that build it: except the LORD keep the city, the watchman waketh but in vain.",
+      "source": "irv-te",
+      "bookCode": "19-PSA",
+      "chapter": 127,
+      "verseRange": "1"
+    }
+  },
+  {
+    "id": "house-jos-24-15",
+    "templateId": "house-dedication",
+    "labelTe": "నా కుటుంబము సేవ",
+    "labelEn": "My House Serves the Lord",
+    "selection": {
+      "referenceTe": "యెహోషువ 24:15",
+      "referenceEn": "Joshua 24:15",
+      "textTe": "యెహోవాను సేవించడం మీ దృష్టికి చెడుగా ఉంటే మీరు ఎవర్ని సేవిస్తారో, నది అవతల మీ పూర్వీకులు సేవించిన దేవుళ్ళను సేవిస్తారో, మీరు నివసిస్తున్నఅమోరీయుల ఈ దేశంలోని దేవుళ్ళను సేవిస్తారో ఈ రోజే కోరుకోండి. నేనూ నా ఇంటివాళ్ళూ యెహోవానే సేవిస్తాం” అన్నాడు.",
+      "textEn": "And if it seem evil unto you to serve the LORD, choose you this day whom ye will serve; whether the gods which your fathers served that were on the other side of the flood, or the gods of the Amorites, in whose land ye dwell: but as for me and my house, we will serve the LORD.",
+      "source": "irv-te",
+      "bookCode": "06-JOS",
+      "chapter": 24,
+      "verseRange": "15"
+    }
+  },
+  {
+    "id": "house-luk-19-9",
+    "templateId": "house-dedication",
+    "labelTe": "ఇంటికి రక్షణ",
+    "labelEn": "Salvation to This House",
+    "selection": {
+      "referenceTe": "లూకా 19:9",
+      "referenceEn": "Luke 19:9",
+      "textTe": "అందుకు యేసు, “ఈ ఇంటికి ఈ రోజు రక్షణ వచ్చింది. ఇతడు కూడా అబ్రాహాము కుమారుడే.",
+      "textEn": "And Jesus said unto him, This day is salvation come to this house, forsomuch as he also is a son of Abraham.",
+      "source": "irv-te",
+      "bookCode": "42-LUK",
+      "chapter": 19,
+      "verseRange": "9"
+    }
+  },
+  {
+    "id": "house-pro-24-3",
+    "templateId": "house-dedication",
+    "labelTe": "జ్ఞానముతో ఇల్లు",
+    "labelEn": "Built by Wisdom",
+    "selection": {
+      "referenceTe": "సామెతలు 24:3",
+      "referenceEn": "Proverbs 24:3",
+      "textTe": "జ్ఞానం వలన ఇల్లు నిర్మాణం అవుతుంది. వివేచన వలన అది స్థిరం అవుతుంది.",
+      "textEn": "Through wisdom is an house builded; and by understanding it is established:",
+      "source": "irv-te",
+      "bookCode": "20-PRO",
+      "chapter": 24,
+      "verseRange": "3"
+    }
+  },
+  {
+    "id": "rev-jhn-3-16",
+    "templateId": "revival-gospel",
+    "labelTe": "దేవుని ప్రేమ సువార్త",
+    "labelEn": "God So Loved the World",
+    "selection": {
+      "referenceTe": "యోహాను 3:16",
+      "referenceEn": "John 3:16",
+      "textTe": "“దేవుడు లోకాన్ని ఎంతో ప్రేమించాడు. అందుకే ఆయన తన ఏకైక కుమారుణ్ణి ఈ లోకానికి ఇచ్చాడు. తద్వారా ఆయనలో విశ్వాసం ఉంచే ప్రతి వాడూ నశించకుండా నిత్యజీవం పొందుతాడు.",
+      "textEn": "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.",
+      "source": "irv-te",
+      "bookCode": "43-JHN",
+      "chapter": 3,
+      "verseRange": "16"
+    }
+  },
+  {
+    "id": "rev-rom-1-16",
+    "templateId": "revival-gospel",
+    "labelTe": "సువార్త శక్తి",
+    "labelEn": "Power of the Gospel",
+    "selection": {
+      "referenceTe": "రోమీయులకు 1:16",
+      "referenceEn": "Romans 1:16",
+      "textTe": "సువార్తను గురించి నేను సిగ్గుపడను. ఎందుకంటే మొదట యూదుడికి, తరవాత గ్రీసు జాతి వాడికి నమ్మే ప్రతి ఒక్కరికీ అది దేవుని శక్తి.",
+      "textEn": "For I am not ashamed of the gospel of Christ: for it is the power of God unto salvation to every one that believeth; to the Jew first, and also to the Greek.",
+      "source": "irv-te",
+      "bookCode": "45-ROM",
+      "chapter": 1,
+      "verseRange": "16"
+    }
+  },
+  {
+    "id": "rev-act-1-8",
+    "templateId": "revival-gospel",
+    "labelTe": "పరిశుద్ధాత్మ శక్తి",
+    "labelEn": "Holy Spirit Witness",
+    "selection": {
+      "referenceTe": "అపొస్తలుల కార్యములు 1:8",
+      "referenceEn": "Acts 1:8",
+      "textTe": "“అయితే పరిశుద్ధాత్మ మీ మీదికి వచ్చినప్పుడు మీరు శక్తి పొందుతారు. కాబట్టి, మీరు యెరూషలేములో, యూదయ సమరయ దేశాల్లో, ప్రపంచమంతటా నాకు సాక్షులుగా ఉంటారు” అన్నాడు.",
+      "textEn": "But ye shall receive power, after that the Holy Ghost is come upon you: and ye shall be witnesses unto me both in Jerusalem, and in all Judæa, and in Samaria, and unto the uttermost part of the earth.",
+      "source": "irv-te",
+      "bookCode": "44-ACT",
+      "chapter": 1,
+      "verseRange": "8"
+    }
+  },
+  {
+    "id": "rev-isa-60-1",
+    "templateId": "revival-gospel",
+    "labelTe": "లేచి తేజరిల్లుము",
+    "labelEn": "Arise and Shine",
+    "selection": {
+      "referenceTe": "యెషయా 60:1",
+      "referenceEn": "Isaiah 60:1",
+      "textTe": "లే, ప్రకాశించు! నీకు వెలుగు వచ్చింది. యెహోవా మహిమ నీ మీద ఉదయించింది.",
+      "textEn": "Arise, shine; for thy light is come, and the glory of the LORD is risen upon thee.",
+      "source": "irv-te",
+      "bookCode": "23-ISA",
+      "chapter": 60,
+      "verseRange": "1"
+    }
+  },
+  {
+    "id": "vbs-pro-22-6",
+    "templateId": "vbs-announcement",
+    "labelTe": "బాలుని మార్గము",
+    "labelEn": "Train Up a Child",
+    "selection": {
+      "referenceTe": "సామెతలు 22:6",
+      "referenceEn": "Proverbs 22:6",
+      "textTe": "పసివాడు నడవాల్సిన మార్గమేదో వాడికి నేర్పించు. వయసు పైబడినా వాడు అందులోనుండి తొలగడు.",
+      "textEn": "Train up a child in the way he should go: and when he is old, he will not depart from it.",
+      "source": "irv-te",
+      "bookCode": "20-PRO",
+      "chapter": 22,
+      "verseRange": "6"
+    }
+  },
+  {
+    "id": "vbs-mat-19-14",
+    "templateId": "vbs-announcement",
+    "labelTe": "చిన్నపిల్లల ఆహ్వానం",
+    "labelEn": "Let Children Come",
+    "selection": {
+      "referenceTe": "మత్తయి 19:14",
+      "referenceEn": "Matthew 19:14",
+      "textTe": "అప్పుడు యేసు, “చిన్నపిల్లలను అడ్డుకోకుండా నా దగ్గరికి రానియ్యండి. పరలోకరాజ్యం ఇలాటి వారిదే” అని వారితో చెప్పాడు.",
+      "textEn": "But Jesus said, Suffer little children, and forbid them not, to come unto me: for of such is the kingdom of heaven.",
+      "source": "irv-te",
+      "bookCode": "40-MAT",
+      "chapter": 19,
+      "verseRange": "14"
+    }
+  },
+  {
+    "id": "vbs-psa-119-105",
+    "templateId": "vbs-announcement",
+    "labelTe": "పాదములకు దీపము",
+    "labelEn": "Lamp Unto My Feet",
+    "selection": {
+      "referenceTe": "కీర్తనలు 119:105",
+      "referenceEn": "Psalms 119:105",
+      "textTe": "నీ వాక్కు నా పాదాలకు దీపం, నా దారిలో వెలుగు.",
+      "textEn": "Thy word is a lamp unto my feet, and a light unto my path.",
+      "source": "irv-te",
+      "bookCode": "19-PSA",
+      "chapter": 119,
+      "verseRange": "105"
+    }
+  },
+  {
+    "id": "vbs-2ti-3-15",
+    "templateId": "vbs-announcement",
+    "labelTe": "బాల్యము నుండి వాక్యం",
+    "labelEn": "Scriptures From Childhood",
+    "selection": {
+      "referenceTe": "2 తిమోతికి 3:15",
+      "referenceEn": "2 Timothy 3:15",
+      "textTe": "ఎందుకంటే క్రీస్తు యేసులో విశ్వాసం ద్వారా పాప విముక్తినిచ్చే జ్ఞానాన్ని నీకు కలిగించే శక్తిగల పరిశుద్ధ లేఖనాలు బాల్యం నుండీ నీకు తెలుసు.",
+      "textEn": "And that from a child thou hast known the holy scriptures, which are able to make thee wise unto salvation through faith which is in Christ Jesus.",
+      "source": "irv-te",
+      "bookCode": "55-2TI",
+      "chapter": 3,
+      "verseRange": "15"
+    }
+  },
+  {
+    "id": "bday-num-6-24-26",
+    "templateId": "birthday-blessing",
+    "labelTe": "యాజక ఆశీర్వాదం",
+    "labelEn": "Priestly Blessing",
+    "selection": {
+      "referenceTe": "సంఖ్యాకాండము 6:24-26",
+      "referenceEn": "Numbers 6:24-26",
+      "textTe": "యెహోవా మిమ్మల్ని దీవించి సంరక్షిస్తాడు గాక! యెహోవా మీపై తన వెలుగు ప్రకాశింప చేస్తాడు గాక! మిమ్మల్ని కరుణిస్తాడు గాక! యెహోవా మిమ్మల్ని కన్నులారా చూసి మీకు శాంతి ప్రసాదించు గాక!",
+      "textEn": "The LORD bless thee, and keep thee: The LORD make his face shine upon thee, and be gracious unto thee: The LORD lift up his countenance upon thee, and give thee peace.",
+      "source": "irv-te",
+      "bookCode": "04-NUM",
+      "chapter": 6,
+      "verseRange": "24-26"
+    }
+  },
+  {
+    "id": "bday-psa-91-11",
+    "templateId": "birthday-blessing",
+    "labelTe": "దూతల కాపుదల",
+    "labelEn": "Angelic Protection",
+    "selection": {
+      "referenceTe": "కీర్తనలు 91:11",
+      "referenceEn": "Psalms 91:11",
+      "textTe": "నువ్వు చేసే వాటన్నిటిలో నిన్ను కాపాడడానికి ఆయన తన దూతలను పురమాయిస్తాడు.",
+      "textEn": "For he shall give his angels charge over thee, to keep thee in all thy ways.",
+      "source": "irv-te",
+      "bookCode": "19-PSA",
+      "chapter": 91,
+      "verseRange": "11"
+    }
+  },
+  {
+    "id": "bday-jer-29-11",
+    "templateId": "birthday-blessing",
+    "labelTe": "శుభ భవిష్యత్తు",
+    "labelEn": "Plans for Hope & Future",
+    "selection": {
+      "referenceTe": "యిర్మీయా 29:11",
+      "referenceEn": "Jeremiah 29:11",
+      "textTe": "ఎందుకంటే, మీ కోసం నేను ఉద్దేశించిన ప్రణాళికలు నాకే తెలుసు,’ ఇది యెహోవా వాక్కు. ‘అవి మీకు ఒక భవిష్యత్తునూ, నిరీక్షణనూ కలిగించే సమాధానకరమైన ప్రణాళికలే. అవి హానికరమైనవి కావు.",
+      "textEn": "For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end.",
+      "source": "irv-te",
+      "bookCode": "24-JER",
+      "chapter": 29,
+      "verseRange": "11"
+    }
+  },
+  {
+    "id": "bday-psa-20-4",
+    "templateId": "birthday-blessing",
+    "labelTe": "హృదయ వాంఛ నెరవేర్పు",
+    "labelEn": "Heart's Desire Granted",
+    "selection": {
+      "referenceTe": "కీర్తనలు 20:4",
+      "referenceEn": "Psalms 20:4",
+      "textTe": "నీ హృదయవాంఛను తీర్చి నీ ప్రణాళికలన్నీ నెరవేరుస్తాడు గాక.",
+      "textEn": "Grant thee according to thine own heart, and fulfil all thy counsel.",
+      "source": "irv-te",
+      "bookCode": "19-PSA",
+      "chapter": 20,
+      "verseRange": "4"
+    }
+  },
+  {
+    "id": "mem-jhn-11-25",
+    "templateId": "condolence-memorial",
+    "labelTe": "పునరుత్థానము జీవము",
+    "labelEn": "Resurrection & Life",
+    "selection": {
+      "referenceTe": "యోహాను 11:25",
+      "referenceEn": "John 11:25",
+      "textTe": "అందుకు యేసు, “పునరుత్థానం, జీవం నేనే. నన్ను నమ్మినవాడు చనిపోయినా మళ్ళీ బతుకుతాడు,",
+      "textEn": "Jesus said unto her, I am the resurrection, and the life: he that believeth in me, though he were dead, yet shall he live:",
+      "source": "irv-te",
+      "bookCode": "43-JHN",
+      "chapter": 11,
+      "verseRange": "25"
+    }
+  },
+  {
+    "id": "mem-rev-14-13",
+    "templateId": "condolence-memorial",
+    "labelTe": "ప్రభువునందు నిద్రించినవారు",
+    "labelEn": "Blessed in the Lord",
+    "selection": {
+      "referenceTe": "ప్రకటన 14:13",
+      "referenceEn": "Revelation 14:13",
+      "textTe": "అప్పుడు పరలోకం నుండి ఒక స్వరం నాకిలా వినిపించింది, “ఇలా రాయి. ‘ఇక నుండి ప్రభువులో ఉంటూ చనిపోయే వారు దీవెన పొందినవారు.’” నిజమే, వారు తమ బాధ ప్రయాసలన్నీ విడిచి విశ్రాంతి పొందుతారు. ఎందుకంటే వారు చేసిన పనులు వారి వెనకే వెళ్తాయి.",
+      "textEn": "And I heard a voice from heaven saying unto me, Write, Blessed are the dead which die in the Lord from henceforth: Yea, saith the Spirit, that they may rest from their labours; and their works do follow them.",
+      "source": "irv-te",
+      "bookCode": "66-REV",
+      "chapter": 14,
+      "verseRange": "13"
+    }
+  },
+  {
+    "id": "mem-1th-4-14",
+    "templateId": "condolence-memorial",
+    "labelTe": "పునరుత్థాన నిరీక్షణ",
+    "labelEn": "Hope of Resurrection",
+    "selection": {
+      "referenceTe": "1 థెస్సలొనీకయులకు 4:14",
+      "referenceEn": "1 Thessalonians 4:14",
+      "textTe": "యేసు చనిపోయి తిరిగి సజీవుడిగా లేచాడని మనం నమ్ముతున్నాం కదా. అలానే యేసులో చనిపోయిన వారిని దేవుడు ఆయనతో కూడా తీసుకుని వస్తాడు.",
+      "textEn": "For if we believe that Jesus died and rose again, even so them also which sleep in Jesus will God bring with him.",
+      "source": "irv-te",
+      "bookCode": "52-1TH",
+      "chapter": 4,
+      "verseRange": "14"
+    }
+  },
+  {
+    "id": "mem-psa-23-4",
+    "templateId": "condolence-memorial",
+    "labelTe": "గాఢాంధకార లోయలో తోడు",
+    "labelEn": "Comfort in the Valley",
+    "selection": {
+      "referenceTe": "కీర్తనలు 23:4",
+      "referenceEn": "Psalms 23:4",
+      "textTe": "చావు నీడ ఉన్న లోయ గుండా నేను నడిచినా, ఏ హానికీ భయపడను. ఎందుకంటే నువ్వు నాతో ఉన్నావు. నీ దండం, నీ చేతికర్ర నాకు ఆదరణ కలిగిస్తాయి.",
+      "textEn": "Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me.",
+      "source": "irv-te",
+      "bookCode": "19-PSA",
+      "chapter": 23,
+      "verseRange": "4"
+    }
+  },
+  {
+    "id": "serm-mat-11-28",
+    "templateId": "sermon-takeaway",
+    "labelTe": "విశ్రాంతి వాగ్దానం",
+    "labelEn": "Rest for the Weary",
+    "selection": {
+      "referenceTe": "మత్తయి 11:28",
+      "referenceEn": "Matthew 11:28",
+      "textTe": "“మోయలేని బరువు మోస్తూ అలిసిపోయిన మీరంతా నా దగ్గరికి రండి. నేను మీకు విశ్రాంతి నిస్తాను.",
+      "textEn": "Come unto me, all ye that labour and are heavy laden, and I will give you rest.",
+      "source": "irv-te",
+      "bookCode": "40-MAT",
+      "chapter": 11,
+      "verseRange": "28"
+    }
+  },
+  {
+    "id": "serm-php-4-13",
+    "templateId": "sermon-takeaway",
+    "labelTe": "క్రీస్తులో బలం",
+    "labelEn": "Strength in Christ",
+    "selection": {
+      "referenceTe": "ఫిలిప్పీయులకు 4:13",
+      "referenceEn": "Philippians 4:13",
+      "textTe": "నన్ను బలపరచే వాడి ద్వారా నేను సమస్తాన్నీ చేయగలను.",
+      "textEn": "I can do all things through Christ which strengtheneth me.",
+      "source": "irv-te",
+      "bookCode": "50-PHP",
+      "chapter": 4,
+      "verseRange": "13"
+    }
+  },
+  {
+    "id": "serm-rom-8-28",
+    "templateId": "sermon-takeaway",
+    "labelTe": "సమస్తము మేలుకొరకే",
+    "labelEn": "All Things for Good",
+    "selection": {
+      "referenceTe": "రోమీయులకు 8:28",
+      "referenceEn": "Romans 8:28",
+      "textTe": "దేవుణ్ణి ప్రేమించేవారికి, అంటే ఆయన తన సంకల్పం ప్రకారం పిలిచిన వారికి, మేలు కలిగేలా దేవుడు అన్నిటినీ సమకూర్చి జరిగిస్తాడని మనకు తెలుసు.",
+      "textEn": "And we know that all things work together for good to them that love God, to them who are the called according to his purpose.",
+      "source": "irv-te",
+      "bookCode": "45-ROM",
+      "chapter": 8,
+      "verseRange": "28"
+    }
+  },
+  {
+    "id": "serm-1co-13-4",
+    "templateId": "sermon-takeaway",
+    "labelTe": "ప్రేమ స్వభావం",
+    "labelEn": "Nature of Love",
+    "selection": {
+      "referenceTe": "1 కొరింథీయులకు 13:4",
+      "referenceEn": "1 Corinthians 13:4",
+      "textTe": "ప్రేమలో దీర్ఘశాంతం ఉంది. అది దయ చూపుతుంది. ప్రేమలో అసూయ ఉండదు. అది గొప్పలు చెప్పుకోదు, గర్వంతో మిడిసిపడదు.",
+      "textEn": "Charity suffereth long, and is kind; charity envieth not; charity vaunteth not itself, is not puffed up,",
+      "source": "irv-te",
+      "bookCode": "46-1CO",
+      "chapter": 13,
+      "verseRange": "4"
+    }
+  }
+]

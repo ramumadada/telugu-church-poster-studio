@@ -1,0 +1,37 @@
+name = "telugu-church-poster-studio"
+main = "worker/index.ts"
+compatibility_date = "2026-12-16"
+workers_dev = true
+preview_urls = true
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+invocation_logs = true
+persist = true
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 0.1
+persist = true
+
+[assets]
+directory = "dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[triggers]
+crons = ["5 0 * * *"]
+
+[ai]
+binding = "AI"
+
+[[kv_namespaces]]
+binding = "DAILY_SHOWCASE_KV"
+id = "08ac32219c0d4649b1d9e13a82417227"
+preview_id = "2aaf11797b3b4c689cc2bb81e5ef41c9"

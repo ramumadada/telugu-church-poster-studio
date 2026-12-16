@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+/* Self-hosted SIL OFL 1.1 Telugu Web Fonts (zero external CDN dependency) */
+@font-face {
+  font-family: "Anek Telugu";
+  src: url("/fonts/AnekTelugu-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Anek Telugu";
+  src: url("/fonts/AnekTelugu-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans Telugu";
+  src: url("/fonts/NotoSansTelugu-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans Telugu";
+  src: url("/fonts/NotoSansTelugu-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Ramabhadra";
+  src: url("/fonts/Ramabhadra-Regular.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Mandali";
+  src: url("/fonts/Mandali-Regular.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Peddana";
+  src: url("/fonts/Peddana-Regular.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  font-family: "Anek Telugu", "Noto Sans Telugu", system-ui, -apple-system, sans-serif;
+}
+
+.font-telugu-ui {
+  font-family: "Anek Telugu", "Noto Sans Telugu", sans-serif;
+}
+
+.font-telugu-display {
+  font-family: "Ramabhadra", "Anek Telugu", "Noto Sans Telugu", sans-serif;
+}
+
+.font-telugu-body {
+  font-family: "Mandali", "Peddana", "Noto Sans Telugu", sans-serif;
+}

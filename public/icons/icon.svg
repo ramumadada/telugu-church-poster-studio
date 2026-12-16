@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Telugu Church Poster Studio">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#1A3A70" />
+      <stop offset="100%" stop-color="#102447" />
+    </radialGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE047" />
+      <stop offset="50%" stop-color="#EAB308" />
+      <stop offset="100%" stop-color="#CA8A04" />
+    </linearGradient>
+    <linearGradient id="ivoryGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF7" />
+      <stop offset="100%" stop-color="#F3E8CE" />
+    </linearGradient>
+  </defs>
+
+  <!-- Full-bleed Royal Blue background for maskable PWA support -->
+  <rect width="512" height="512" fill="url(#bgGlow)" />
+
+  <!-- Subtle outer decorative frame inside safe zone -->
+  <rect
+    x="56"
+    y="56"
+    width="400"
+    height="400"
+    rx="64"
+    fill="none"
+    stroke="#EAB308"
+    stroke-opacity="0.28"
+    stroke-width="4"
+  />
+
+  <!-- Sanctuary Arch framing the emblem -->
+  <path
+    d="M128 386 V218 C128 140 185 88 256 88 C327 88 384 140 384 218 V386"
+    fill="none"
+    stroke="url(#goldGrad)"
+    stroke-width="10"
+    stroke-linecap="round"
+  />
+  <path
+    d="M148 378 V222 C148 156 196 108 256 108 C316 108 364 156 364 222 V378"
+    fill="none"
+    stroke="#FDE047"
+    stroke-opacity="0.38"
+    stroke-width="3"
+    stroke-linecap="round"
+  />
+
+  <!-- Radiant Cross -->
+  <rect x="242" y="136" width="28" height="164" rx="10" fill="url(#goldGrad)" />
+  <rect x="192" y="182" width="128" height="28" rx="10" fill="url(#goldGrad)" />
+
+  <!-- Subtle light rays behind cross intersection -->
+  <circle cx="256" cy="196" r="46" fill="none" stroke="#FDE047" stroke-opacity="0.22" stroke-width="3" />
+
+  <!-- Open Scripture / Poster Card Pages at the Base -->
+  <path
+    d="M156 312 C192 296 226 300 256 320 C286 300 320 296 356 312 V378 C320 364 286 368 256 386 C226 368 192 364 156 378 Z"
+    fill="url(#ivoryGrad)"
+    stroke="url(#goldGrad)"
+    stroke-width="5"
+    stroke-linejoin="round"
+  />
+  <line x1="256" y1="320" x2="256" y2="386" stroke="#CA8A04" stroke-width="4" stroke-linecap="round" />
+
+  <!-- Subtle script lines on open book pages -->
+  <line x1="176" y1="330" x2="236" y2="336" stroke="#102447" stroke-opacity="0.45" stroke-width="5" stroke-linecap="round" />
+  <line x1="176" y1="348" x2="230" y2="353" stroke="#102447" stroke-opacity="0.32" stroke-width="5" stroke-linecap="round" />
+  <line x1="276" y1="336" x2="336" y2="330" stroke="#102447" stroke-opacity="0.45" stroke-width="5" stroke-linecap="round" />
+  <line x1="282" y1="353" x2="336" y2="348" stroke="#102447" stroke-opacity="0.32" stroke-width="5" stroke-linecap="round" />
+
+  <!-- Three small gold ornamental dots at arch apex (traditional Telugu/church motif) -->
+  <circle cx="256" cy="70" r="6" fill="#FDE047" />
+  <circle cx="234" cy="74" r="4" fill="#EAB308" />
+  <circle cx="278" cy="74" r="4" fill="#EAB308" />
+</svg>
