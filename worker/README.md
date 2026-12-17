@@ -41,10 +41,10 @@ npm run build
 npx wrangler deploy
 ```
 
-## Automated GitHub Actions CI/CD
+## Automated GitHub CI/CD
 
-[`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) runs `npm ci`, `npm run typecheck`, `npm test`, and `npm run build` on pushes/PRs targeting `main`.  
-Add repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` under **GitHub -> Settings -> Secrets and variables -> Actions** to enable automatic deployment on push to `main`.
+- **Cloudflare Workers Builds (Auto-Deploy on Push to `main`):** Connected directly to GitHub (`npm run typecheck && npm test && npm run build` followed by `npx wrangler deploy`). No Cloudflare API token secret is required in GitHub.
+- **GitHub Actions CI ([`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml)):** Runs `npm ci`, `npm run typecheck`, `npm test`, `npm run build`, and `npx wrangler deploy --dry-run` on pushes and pull requests targeting `main`.
 
 ## Local Development
 
