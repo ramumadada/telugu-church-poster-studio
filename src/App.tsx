@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Eye, Sparkles, Wand2, X } from 'lucide-react';
+import { Download, Eye, Share2, Sparkles, Wand2, X } from 'lucide-react';
 import {
   AboutLegalModal,
   BibleVerseModal,
@@ -19,11 +19,8 @@ import {
 import { useBilingualUi, useBrandVault, usePosterExport } from './hooks';
 import type { ConceptApiSource, ConceptGenerationResult } from './lib/concepts';
 import { createDefaultPosterConfig, createOptimalABVariant } from './lib/poster';
-import {
-  applyShowcaseCardToStudio,
-  buildDailyShowcasePack,
-  fetchDailyShowcase,
-} from './lib/showcase';
+import { applyShowcaseCardToStudio, buildDailyShowcasePack, fetchDailyShowcase } from './lib/showcase';
+import { sharePosterArtifact, triggerFileDownload } from './lib/share';
 import { applyBrandToPosterConfig } from './lib/storage';
 import type {
   ABCompareViewMode,
@@ -91,6 +88,7 @@ export function App() {
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [conceptBanner, setConceptBanner] = useState<ConceptGenerationResult | null>(null);
   const [showcaseLoadedCard, setShowcaseLoadedCard] = useState<DailyShowcaseCard | null>(null);
+  const [shareFeedback, setShareFeedback] = useState<string | null>(null);
   const [seasonOverride, setSeasonOverride] = useState<SeasonalEventId | ''>('');
   const [showcasePack, setShowcasePack] = useState<DailyShowcasePack | null>(() =>
     buildDailyShowcasePack(new Date()),
@@ -550,11 +548,60 @@ export function App() {
   };
 
   const scrollToPreview = () => {
-    previewSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    previewSectionRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
   };
 
+  const handleSharePoster = useCallback(() => {
+    setShareFeedback(null);
+    const shareTitle =
+      activeConfig.fields.eventTitleTe.trim() ||
+      activeConfig.fields.eventTitleEn.trim() ||
+      'Telugu Church Poster';
+
+    if (artifact) {
+      // Invoke sharePosterArtifact synchronously inside click gesture so Chromium user activation never expires
+      void sharePosterArtifact(artifact, shareTitle).then((result) => {
+        setShareFeedback(result.message);
+      });
+      return;
+    }
+
+    void renderNow().then((fresh) => {
+      if (!fresh) return;
+      const fallbackFilename =
+        fresh.file?.name ||
+        `church-poster.${fresh.mimeType === 'image/png' ? 'png' : 'jpg'}`;
+      triggerFileDownload(fresh.blob, fallbackFilename);
+      setShareFeedback(
+        t(
+          'పోస్టర్ డౌన్‌లోడ్ చేయబడింది. Gallery నుండి WhatsApp లో షేర్ చేయండి.',
+          'Poster downloaded. Attach it from your Gallery in WhatsApp.',
+        ),
+      );
+    });
+  }, [activeConfig, artifact, renderNow, t]);
+
+  const handleDownloadPoster = useCallback(() => {
+    setShareFeedback(null);
+    if (artifact) {
+      triggerFileDownload(artifact.blob, artifact.file.name);
+      setShareFeedback(
+        t('పోస్టర్ మీ ఫోన్‌లోకి డౌన్‌లోడ్ అయింది!', 'Poster image downloaded!'),
+      );
+      return;
+    }
+
+    void renderNow().then((fresh) => {
+      if (!fresh) return;
+      triggerFileDownload(fresh.blob, fresh.file.name);
+      setShareFeedback(
+        t('పోస్టర్ మీ ఫోన్‌లోకి డౌన్‌లోడ్ అయింది!', 'Poster image downloaded!'),
+      );
+    });
+  }, [artifact, renderNow, t]);
+
   return (
-    <div className="min-h-screen bg-stone-50 pb-20 text-stone-900 lg:pb-10">
+    <div className="min-h-screen bg-stone-50 pb-24 text-stone-900 lg:pb-10">
       <BilingualHeader
         uiLang={uiLang}
         onChangeUiLang={setUiLang}
@@ -569,25 +616,66 @@ export function App() {
 
       <WebViewBanner t={t} />
 
-      <main className="mx-auto mt-4 max-w-7xl px-3 sm:px-6">
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
-          {/* Structured Left Editor Column */}
-          <div className="space-y-5 lg:col-span-7">
-            <DailyEventShowcase
-              pack={showcasePack}
-              isLoading={isShowcaseLoading}
-              seasonOverride={seasonOverride}
-              onChangeSeason={setSeasonOverride}
-              onSelectShowcaseCard={handleSelectShowcaseCard}
-              onOpenGenAiSettings={() => setIsGenAiModalOpen(true)}
+      <main className="mx-auto mt-3 max-w-7xl px-3 sm:mt-4 sm:px-6">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-5">
+          {/* Structured Left Editor Column (Below top preview on mobile for instant 1-tap share) */}
+          <div className="order-2 space-y-4 lg:order-1 lg:col-span-7">
+            <TemplatePicker
+              selectedTemplateId={activeConfig.templateId}
+              onSelectTemplate={handleSelectTemplate}
               uiLang={uiLang}
               t={t}
             />
 
+            <div
+              ref={step2SectionRef}
+              id="step-2-section"
+              className="scroll-mt-32 space-y-3 lg:scroll-mt-20"
+            >
+              {showcaseLoadedCard && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="flex items-start justify-between gap-2 rounded-2xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs text-emerald-950 shadow-xs"
+                >
+                  <div className="min-w-0 space-y-0.5">
+                    <p className="font-telugu-ui font-bold text-emerald-900">
+                      {t(
+                        `నమూనా డిజైన్ లోడ్ అయింది: "${showcaseLoadedCard.titleTe}"`,
+                        `Loaded Showcase Design: "${showcaseLoadedCard.titleEn}"`,
+                      )}
+                    </p>
+                    <p className="font-telugu-ui text-[11px] text-emerald-800">
+                      {t(
+                        'ఇప్పుడు దిగువ మీ ఫోటో, సంఘం పేరు & సమయాలు మార్చి వాట్సాప్‌లో షేర్ చేయండి.',
+                        'Swap your photo, church name, and service timings below — Option A & B are both styled!',
+                      )}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowcaseLoadedCard(null)}
+                    aria-label={t('సూచన మూసివేయి', 'Dismiss loaded design notice')}
+                    className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-emerald-800 hover:bg-emerald-100"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+
+              <StructuredFieldsEditor
+                config={activeConfig}
+                onUpdateFields={handleUpdateFields}
+                onOpenBiblePicker={() => setIsBibleModalOpen(true)}
+                uiLang={uiLang}
+                t={t}
+              />
+            </div>
+
             {/* Concept -> Poster (Free API) Trigger Card */}
             <section
               aria-label={t('ఆలోచన → పోస్టర్ స్టూడియో', 'Concept to Poster Studio')}
-              className="rounded-2xl border border-amber-300 bg-gradient-to-r from-[#102447] via-[#173566] to-[#102447] p-4 text-white shadow-sm"
+              className="rounded-2xl border border-amber-300 bg-gradient-to-r from-[#102447] via-[#173566] to-[#102447] p-3.5 text-white shadow-sm sm:p-4"
             >
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
@@ -659,53 +747,16 @@ export function App() {
               )}
             </section>
 
-            <TemplatePicker
-              selectedTemplateId={activeConfig.templateId}
-              onSelectTemplate={handleSelectTemplate}
+            <DailyEventShowcase
+              pack={showcasePack}
+              isLoading={isShowcaseLoading}
+              seasonOverride={seasonOverride}
+              onChangeSeason={setSeasonOverride}
+              onSelectShowcaseCard={handleSelectShowcaseCard}
+              onOpenGenAiSettings={() => setIsGenAiModalOpen(true)}
               uiLang={uiLang}
               t={t}
             />
-
-            <div ref={step2SectionRef} id="step-2-section" className="space-y-3">
-              {showcaseLoadedCard && (
-                <div
-                  role="status"
-                  aria-live="polite"
-                  className="flex items-start justify-between gap-2 rounded-2xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs text-emerald-950 shadow-xs"
-                >
-                  <div className="min-w-0 space-y-0.5">
-                    <p className="font-telugu-ui font-bold text-emerald-900">
-                      {t(
-                        `నమూనా డిజైన్ లోడ్ అయింది: "${showcaseLoadedCard.titleTe}"`,
-                        `Loaded Showcase Design: "${showcaseLoadedCard.titleEn}"`,
-                      )}
-                    </p>
-                    <p className="font-telugu-ui text-[11px] text-emerald-800">
-                      {t(
-                        'ఇప్పుడు దిగువ మీ ఫోటో, సంఘం పేరు & సమయాలు మార్చి వాట్సాప్‌లో షేర్ చేయండి.',
-                        'Swap your photo, church name, and service timings below — Option A & B are both styled!',
-                      )}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowcaseLoadedCard(null)}
-                    aria-label={t('సూచన మూసివేయి', 'Dismiss loaded design notice')}
-                    className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-emerald-800 hover:bg-emerald-100"
-                  >
-                    <X className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-              )}
-
-              <StructuredFieldsEditor
-                config={activeConfig}
-                onUpdateFields={handleUpdateFields}
-                onOpenBiblePicker={() => setIsBibleModalOpen(true)}
-                uiLang={uiLang}
-                t={t}
-              />
-            </div>
 
             <FormatStyleOptions
               config={activeConfig}
@@ -716,11 +767,11 @@ export function App() {
             />
           </div>
 
-          {/* Sticky Right Live Preview & A/B Comparison Studio */}
+          {/* Sticky Live Preview & A/B Studio (Top above fold on mobile, sticky on desktop) */}
           <div
             ref={previewSectionRef}
             id="poster-preview-section"
-            className="lg:sticky lg:top-20 lg:col-span-5"
+            className="order-1 scroll-mt-32 lg:sticky lg:top-[72px] lg:order-2 lg:col-span-5 lg:max-h-[calc(100vh-5rem)] lg:scroll-mt-20 lg:overflow-y-auto"
           >
             <PosterPreviewCard
               variantA={abState.variantA}
@@ -731,12 +782,15 @@ export function App() {
               isRendering={isRendering}
               isReady={isReady}
               renderError={renderError}
+              shareFeedback={shareFeedback}
+              onShareFeedbackChange={setShareFeedback}
+              onSharePoster={handleSharePoster}
+              onDownloadPoster={handleDownloadPoster}
               onSelectVariant={handleSelectVariant}
               onChangeCompareView={handleChangeCompareView}
               onAutoSuggestB={handleAutoSuggestB}
               onSwapAB={handleSwapAB}
               onApplyWinner={handleApplyWinner}
-              onRenderNow={renderNow}
               onSaveDraft={handleSaveCurrentDraft}
               uiLang={uiLang}
               t={t}
@@ -745,16 +799,40 @@ export function App() {
         </div>
       </main>
 
-      {/* Mobile Sticky Bottom Jump-to-Preview Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-amber-200 bg-white/95 px-4 py-2 backdrop-blur-md lg:hidden">
-        <button
-          type="button"
-          onClick={scrollToPreview}
-          className="font-telugu-ui flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#102447] px-4 py-2 text-sm font-bold text-white shadow-sm"
-        >
-          <Eye className="h-4 w-4 text-amber-300" aria-hidden="true" />
-          <span>{t('ప్రివ్యూ & వాట్సాప్ షేర్ చూడండి', 'Jump to Preview & Share')}</span>
-        </button>
+      {/* Mobile Sticky Bottom 1-Tap Thumb Dock (WhatsApp Quick Send, Save, Preview) */}
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-amber-200 bg-white/95 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleSharePoster}
+            disabled={isRendering || !artifact}
+            aria-label={t('వెంటనే వాట్సాప్ పంపండి', 'Quick Send to WhatsApp')}
+            className="font-telugu-ui flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+          >
+            <Share2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{t('వెంటనే షేర్', 'Quick Send')}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDownloadPoster}
+            aria-label={t('పోస్టర్ సేవ్ చేయండి', 'Quick Save Poster')}
+            className="font-telugu-ui inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#102447] bg-[#102447] px-3 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#19376d]"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            <span>{t('సేవ్', 'Save')}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={scrollToPreview}
+            aria-label={t('ప్రివ్యూకు వెళ్ళు', 'Scroll to Top Preview')}
+            className="font-telugu-ui inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs font-semibold text-stone-800 shadow-xs hover:bg-stone-50"
+          >
+            <Eye className="h-4 w-4 text-[#102447]" aria-hidden="true" />
+            <span>{t('ప్రివ్యూ', 'Preview')}</span>
+          </button>
+        </div>
       </div>
 
       {/* Modals & Drawers */}

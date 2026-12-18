@@ -19,6 +19,7 @@ export interface ActiveTeluguFieldTarget {
 
 interface PhoneticTeluguBarProps {
   activeField: ActiveTeluguFieldTarget;
+  onAfterInsert?: () => void;
   t: (te: string, en: string) => string;
 }
 
@@ -33,7 +34,11 @@ export const QUICK_CHRISTIAN_PHRASES: readonly string[] = [
   'హల్లెలూయా',
 ];
 
-export function PhoneticTeluguBar({ activeField, t }: PhoneticTeluguBarProps) {
+export function PhoneticTeluguBar({
+  activeField,
+  onAfterInsert,
+  t,
+}: PhoneticTeluguBarProps) {
   const [isOpen, setIsOpen] = useState(true);
   const [scratchInput, setScratchInput] = useState('');
   const [allowOnline, setAllowOnline] = useState(false);
@@ -62,6 +67,7 @@ export function PhoneticTeluguBar({ activeField, t }: PhoneticTeluguBarProps) {
         clean,
       );
       activeField.onApplyValue(nextValue);
+      onAfterInsert?.();
       return;
     }
 
@@ -76,22 +82,26 @@ export function PhoneticTeluguBar({ activeField, t }: PhoneticTeluguBarProps) {
         activeField.value && !/\s$/.test(activeField.value) ? ' ' : '';
       activeField.onApplyValue(`${activeField.value}${separator}${clean}`.normalize('NFC'));
       setScratchInput(nextScratch);
+      onAfterInsert?.();
       return;
     }
 
     const separator =
       activeField.value && !/\s$/.test(activeField.value) ? ' ' : '';
     activeField.onApplyValue(`${activeField.value}${separator}${clean}`.normalize('NFC'));
+    onAfterInsert?.();
   };
 
   const handleInsertQuickPhrase = (phrase: string) => {
     const clean = phrase.normalize('NFC');
     if (!activeField.value.trim()) {
       activeField.onApplyValue(clean);
+      onAfterInsert?.();
       return;
     }
     const separator = /\s$/.test(activeField.value) ? '' : ' ';
     activeField.onApplyValue(`${activeField.value}${separator}${clean}`.normalize('NFC'));
+    onAfterInsert?.();
   };
 
   const handleConvertWholePhrase = () => {
@@ -103,10 +113,12 @@ export function PhoneticTeluguBar({ activeField, t }: PhoneticTeluguBarProps) {
         `${activeField.value}${separator}${convertedScratch}`.normalize('NFC'),
       );
       setScratchInput('');
+      onAfterInsert?.();
       return;
     }
     if (activeField.value.trim()) {
       activeField.onApplyValue(convertPhrase(activeField.value));
+      onAfterInsert?.();
     }
   };
 
@@ -117,12 +129,13 @@ export function PhoneticTeluguBar({ activeField, t }: PhoneticTeluguBarProps) {
       activeField.caretPos ?? null,
     );
     activeField.onApplyValue(nextValue, nextCaretPos);
+    onAfterInsert?.();
   };
 
   return (
     <div
       aria-label={t('తెలుగు ఫొనెటిక్ టైపింగ్ సహాయకం', 'Phonetic Telugu Typing Assistant')}
-      className="rounded-xl border border-amber-300/90 bg-gradient-to-br from-amber-50/90 to-stone-50 p-3"
+      className="rounded-xl border border-amber-300/90 bg-gradient-to-br from-amber-50/90 to-stone-50 p-2.5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
@@ -247,13 +260,13 @@ export function PhoneticTeluguBar({ activeField, t }: PhoneticTeluguBarProps) {
                 {t('1-ట్యాప్ చర్చి పదాలు (నొక్కితే చేర్చబడును):', '1-Tap Church Phrases:')}
               </span>
             </div>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
               {QUICK_CHRISTIAN_PHRASES.map((phrase) => (
                 <button
                   key={phrase}
                   type="button"
                   onClick={() => handleInsertQuickPhrase(phrase)}
-                  className="font-telugu-ui min-h-[44px] rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs font-medium text-stone-800 transition hover:border-amber-400 hover:bg-amber-50"
+                  className="font-telugu-ui min-h-[44px] shrink-0 rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs font-medium text-stone-800 transition hover:border-amber-400 hover:bg-amber-50"
                 >
                   + {phrase}
                 </button>

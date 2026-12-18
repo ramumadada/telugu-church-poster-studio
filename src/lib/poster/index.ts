@@ -3,6 +3,7 @@ export * from './themes';
 export * from './filters';
 export * from './templates';
 export * from './variants';
+export * from './quickPresets';
 export * from './textLayout';
 export * from './renderer';
 export * from './exporter';

@@ -86,13 +86,42 @@ function formatProviderBadge(
 function ShowcaseMiniCanvas({
   config,
   altLabel,
+  eager = false,
 }: {
   config: PosterConfig;
   altLabel: string;
+  eager?: boolean;
 }) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [isVisible, setIsVisible] = useState<boolean>(
+    () => eager || typeof IntersectionObserver === 'undefined',
+  );
 
   useEffect(() => {
+    if (isVisible) return;
+    const node = containerRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setIsVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setIsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '250px' },
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [isVisible]);
+
+  useEffect(() => {
+    if (!isVisible) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     let cancelled = false;
@@ -108,7 +137,7 @@ function ShowcaseMiniCanvas({
       cancelled = true;
       window.cancelAnimationFrame(frameId);
     };
-  }, [config]);
+  }, [config, isVisible]);
 
   const aspectClass =
     config.formatId === 'whatsapp-status'
@@ -118,7 +147,10 @@ function ShowcaseMiniCanvas({
         : 'aspect-square';
 
   return (
-    <div className="flex h-44 w-full items-center justify-center rounded-xl bg-stone-900/95 p-2">
+    <div
+      ref={containerRef}
+      className="flex h-36 w-full items-center justify-center rounded-xl bg-stone-900/95 p-1.5 sm:h-40 sm:p-2"
+    >
       <div className={`h-full max-w-full overflow-hidden rounded-lg bg-[#102447] shadow-md ${aspectClass}`}>
         <canvas
           ref={canvasRef}
@@ -329,8 +361,8 @@ export function DailyEventShowcase({
           )}
 
           {filteredCards.length > 0 && (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {filteredCards.map((card) => {
+            <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 xl:grid-cols-3">
+              {filteredCards.map((card, cardIdx) => {
                 const filterId = card.config.visualEffects?.filterId ?? 'auto-time';
                 const borderFrameId = card.config.visualEffects?.borderFrameId ?? 'auto-optimal';
                 const filterSpec = POSTER_FILTERS[filterId];
@@ -339,11 +371,12 @@ export function DailyEventShowcase({
                 return (
                   <article
                     key={card.id}
-                    className="flex flex-col justify-between gap-2.5 rounded-2xl border border-stone-200 bg-stone-50/70 p-3 transition hover:border-amber-400 hover:bg-white"
+                    className="flex w-[228px] shrink-0 snap-start flex-col justify-between gap-2 rounded-2xl border border-stone-200 bg-stone-50/70 p-2.5 transition hover:border-amber-400 hover:bg-white sm:w-auto sm:p-3"
                   >
                     <div className="space-y-2">
                       <ShowcaseMiniCanvas
                         config={card.config}
+                        eager={cardIdx < 4}
                         altLabel={
                           uiLang === 'en'
                             ? `${card.titleEn} sample preview`

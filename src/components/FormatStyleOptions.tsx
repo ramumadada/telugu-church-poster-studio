@@ -211,24 +211,21 @@ export function FormatStyleOptions({
   return (
     <section
       aria-labelledby="step-3-heading"
-      className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:p-5"
+      className="rounded-2xl border border-stone-200 bg-white p-3.5 shadow-xs sm:p-5"
     >
-      <div className="mb-4">
-        <span className="inline-block rounded-full bg-[#102447]/10 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-[#102447]">
+      <div className="mb-3">
+        <span className="inline-block rounded-full bg-[#102447]/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#102447]">
           {t('దశ 3', 'Step 3')}
         </span>
         <h2
           id="step-3-heading"
           className="font-telugu-ui mt-1 text-base font-bold text-stone-900 sm:text-lg"
         >
-          {t(
-            'పరిమాణం, ఫిల్టర్లు, బ్యాక్‌గ్రౌండ్ & ఫ్రేమ్ ఎంపికలు',
-            'Format, Filters, Backgrounds & Export Options',
-          )}
+          {t('డిజైన్, ఫోటో ఫిల్టర్లు & ఫ్రేమ్ శైలి', 'Format, Filters, Backgrounds & Export Options')}
         </h2>
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-5">
         {/* Format Switcher */}
         <div>
           <p className="font-telugu-ui mb-2 text-sm font-semibold text-stone-800">
@@ -356,6 +353,13 @@ export function FormatStyleOptions({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {config.customBackgroundDataUrl && (
+              <img
+                src={config.customBackgroundDataUrl}
+                alt={t('ప్రస్తుత బ్యాక్‌గ్రౌండ్ ప్రివ్యూ', 'Active poster background')}
+                className="h-11 w-14 shrink-0 rounded-lg border border-amber-400 object-cover shadow-xs"
+              />
+            )}
             <label className="font-telugu-ui inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-50">
               <ImagePlus className="h-4 w-4 text-[#102447]" aria-hidden="true" />
               <span>
@@ -461,10 +465,7 @@ export function FormatStyleOptions({
             <p className="font-telugu-ui flex items-center gap-1.5 text-sm font-semibold text-stone-800">
               <SlidersHorizontal className="h-4 w-4 text-[#102447]" aria-hidden="true" />
               <span>
-                {t(
-                  'సమయాన్ని బట్టి సెక్యులర్ ఫిల్టర్లు & కాంట్రాస్ట్',
-                  'Time-Aware Secular Filters & Adjustments',
-                )}
+                {t('సమయపు ఫిల్టర్లు & కాంట్రాస్ట్', 'Photo Filters & Contrast')}
               </span>
             </p>
             <button
@@ -523,7 +524,7 @@ export function FormatStyleOptions({
           <div className="space-y-2">
             <p className="font-telugu-ui flex items-center gap-1.5 text-xs font-semibold text-stone-600">
               <Clock className="h-3.5 w-3.5 text-[#102447]" aria-hidden="true" />
-              <span>{t('రోజు సమయం (Time-of-Day Mode)', 'Time-of-Day Mode')}</span>
+              <span>{t('రోజు సమయం', 'Time-of-Day Mode')}</span>
             </p>
             <div
               role="group"

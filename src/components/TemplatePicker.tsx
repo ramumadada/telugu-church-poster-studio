@@ -41,11 +41,11 @@ export function TemplatePicker({
   return (
     <section
       aria-labelledby="step-1-heading"
-      className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:p-5"
+      className="rounded-2xl border border-stone-200 bg-white p-3.5 shadow-xs sm:p-4"
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span className="inline-block rounded-full bg-[#102447]/10 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-[#102447]">
+          <span className="inline-block rounded-full bg-[#102447]/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#102447]">
             {t('దశ 1', 'Step 1')}
           </span>
           <h2
@@ -56,11 +56,11 @@ export function TemplatePicker({
           </h2>
         </div>
         <span className="text-xs font-medium text-stone-500">
-          {t('9 తెలుగు చర్చి టెంప్లేట్లు', '9 Cultural Templates')}
+          {t('9 1-ట్యాప్ టెంప్లేట్లు', '9 1-Tap Templates')}
         </span>
       </div>
 
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="flex snap-x snap-mandatory gap-2 overflow-x-auto pb-1.5 sm:grid sm:grid-cols-2 sm:gap-2.5 sm:overflow-visible sm:pb-0 lg:grid-cols-3">
         {TEMPLATE_LIST.map((spec) => {
           const isSelected = spec.id === selectedTemplateId;
           const isMemorial = spec.id === 'condolence-memorial';
@@ -71,7 +71,7 @@ export function TemplatePicker({
               type="button"
               aria-pressed={isSelected}
               onClick={() => onSelectTemplate(spec.id)}
-              className={`font-telugu-ui group flex min-h-[76px] w-full items-start gap-3 rounded-xl border p-3 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#102447] ${
+              className={`font-telugu-ui group flex min-h-[68px] w-[196px] shrink-0 snap-start items-start gap-2.5 rounded-xl border p-2.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#102447] sm:min-h-[76px] sm:w-auto sm:gap-3 sm:p-3 ${
                 isSelected
                   ? isMemorial
                     ? 'border-slate-700 bg-slate-100 ring-2 ring-slate-600'

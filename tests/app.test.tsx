@@ -1111,4 +1111,88 @@ describe('Telugu Church Poster Studio UI Integration', () => {
       expect(within(showcaseSection).getByText('Gemini Free')).toBeInTheDocument();
     });
   });
+
+  it('supports 10-second mobile quick edits: 1-tap timing chips, honorific chips, field clear, inline Next Verse swap, and thumb-dock share/save', async () => {
+    const curatedPresets = [
+      {
+        id: 'sw-1',
+        templateId: 'sunday-worship',
+        labelTe: 'కీర్తన 100:2',
+        labelEn: 'Psalm 100:2',
+        selection: {
+          bookCode: 'PSA',
+          chapter: 100,
+          verseStart: 2,
+          referenceTe: 'కీర్తనలు 100:2',
+          referenceEn: 'Psalm 100:2',
+          textTe: 'సంతోషముతో యెహోవాను సేవించుడి; ఉత్సాహగానముతో ఆయన సన్నిధికి రండి.',
+          textEn: 'Serve the LORD with gladness: come before his presence with singing.',
+          source: 'irv-te',
+        },
+      },
+      {
+        id: 'sw-2',
+        templateId: 'sunday-worship',
+        labelTe: 'కీర్తన 95:1',
+        labelEn: 'Psalm 95:1',
+        selection: {
+          bookCode: 'PSA',
+          chapter: 95,
+          verseStart: 1,
+          referenceTe: 'కీర్తనలు 95:1',
+          referenceEn: 'Psalm 95:1',
+          textTe: 'రండి, యెహోవాకు ఉత్సాహగానము చేయుదము.',
+          textEn: 'O come, let us sing unto the LORD.',
+          source: 'irv-te',
+        },
+      },
+    ];
+
+    fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async (input: RequestInfo | URL): Promise<Response> => {
+        const urlStr = typeof input === 'string' ? input : input.toString();
+        if (urlStr.includes('/bible/curated-verses.json')) {
+          return new Response(JSON.stringify(curatedPresets), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }
+        return new Response('Not Found', { status: 404 });
+      });
+
+    const user = userEvent.setup();
+    render(<App />);
+
+    // 1-Tap timing preset updates Date & Time immediately without typing
+    const timingGroup = screen.getByRole('group', { name: /1-Tap Timing Presets/i });
+    const firstChip = within(timingGroup).getAllByRole('button')[0]!;
+    await user.click(firstChip);
+    const dateInput = screen.getByLabelText(/Date & Timings/i) as HTMLInputElement;
+    expect(dateInput.value).toContain('9:30 AM');
+
+    // Quick honorific chip fills honorific cleanly
+    await user.click(screen.getByRole('button', { name: 'పాస్టర్' }));
+    const honorificInput = screen.getByLabelText(/Speaker Honorific/i) as HTMLInputElement;
+    expect(honorificInput.value).toBe('పాస్టర్');
+
+    // Clear icon empties Service Title in 1 tap
+    const clearTitleBtn = screen.getByRole('button', { name: /Clear heading text/i });
+    await user.click(clearTitleBtn);
+    expect((screen.getByLabelText(/Service Title/i) as HTMLInputElement).value).toBe('');
+
+    // Inline 1-tap Next Verse cycles curated verses without opening modal
+    await user.click(screen.getByRole('button', { name: /Next Verse/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/సంతోషముతో యెహోవాను సేవించుడి/i)).toBeInTheDocument();
+    });
+
+    // Wait for pre-rendered export artifact, then test mobile sticky thumb dock Share & Save
+    await screen.findByText(/Ready for WhatsApp/i);
+    await user.click(screen.getByRole('button', { name: /Quick Send to WhatsApp/i }));
+    expect(mockSharePosterArtifact).toHaveBeenCalledTimes(1);
+
+    await user.click(screen.getByRole('button', { name: /Quick Save Poster/i }));
+    expect(mockTriggerFileDownload).toHaveBeenCalledTimes(1);
+  });
 });

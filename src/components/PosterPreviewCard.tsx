@@ -17,7 +17,7 @@ import {
   renderPosterArtifact,
   renderPosterToCanvas,
 } from '../lib/poster';
-import { sharePosterArtifact, triggerFileDownload } from '../lib/share';
+import { triggerFileDownload } from '../lib/share';
 import type {
   ABCompareViewMode,
   ABVariantId,
@@ -35,12 +35,15 @@ export interface PosterPreviewCardProps {
   isRendering: boolean;
   isReady: boolean;
   renderError: string | null;
+  shareFeedback: string | null;
+  onShareFeedbackChange: (message: string | null) => void;
+  onSharePoster: () => void;
+  onDownloadPoster: () => void;
   onSelectVariant: (variant: ABVariantId) => void;
   onChangeCompareView: (mode: ABCompareViewMode) => void;
   onAutoSuggestB: () => void;
   onSwapAB: () => void;
   onApplyWinner: (winner: ABVariantId) => void;
-  onRenderNow: () => Promise<ExportArtifact | null>;
   onSaveDraft: () => Promise<void>;
   uiLang: UiLanguage;
   t: (te: string, en: string) => string;
@@ -66,12 +69,15 @@ export function PosterPreviewCard({
   isRendering,
   isReady,
   renderError,
+  shareFeedback,
+  onShareFeedbackChange,
+  onSharePoster,
+  onDownloadPoster,
   onSelectVariant,
   onChangeCompareView,
   onAutoSuggestB,
   onSwapAB,
   onApplyWinner,
-  onRenderNow,
   onSaveDraft,
   uiLang,
   t,
@@ -81,7 +87,6 @@ export function PosterPreviewCard({
   const canvasBRef = useRef<HTMLCanvasElement | null>(null);
 
   const [splitPercent, setSplitPercent] = useState<number>(50);
-  const [shareFeedback, setShareFeedback] = useState<string | null>(null);
   const [draftSavedNotice, setDraftSavedNotice] = useState<boolean>(false);
   const [isDownloadingBoth, setIsDownloadingBoth] = useState<boolean>(false);
 
@@ -138,58 +143,9 @@ export function PosterPreviewCard({
     };
   }, [compareView, variantA, variantB]);
 
-  const handleShareClick = () => {
-    setShareFeedback(null);
-    const shareTitle =
-      activeConfig.fields.eventTitleTe.trim() ||
-      activeConfig.fields.eventTitleEn.trim() ||
-      'Telugu Church Poster';
-
-    if (artifact) {
-      // Invoke sharePosterArtifact synchronously inside click gesture so Chromium user activation never expires
-      void sharePosterArtifact(artifact, shareTitle).then((result) => {
-        setShareFeedback(result.message);
-      });
-      return;
-    }
-
-    void onRenderNow().then((fresh) => {
-      if (!fresh) return;
-      const fallbackFilename =
-        fresh.file?.name ||
-        `church-poster.${fresh.mimeType === 'image/png' ? 'png' : 'jpg'}`;
-      triggerFileDownload(fresh.blob, fallbackFilename);
-      setShareFeedback(
-        t(
-          'పోస్టర్ డౌన్‌లోడ్ చేయబడింది. Gallery నుండి WhatsApp లో షేర్ చేయండి.',
-          'Poster downloaded. Attach it from your Gallery in WhatsApp.',
-        ),
-      );
-    });
-  };
-
-  const handleDownloadClick = () => {
-    setShareFeedback(null);
-    if (artifact) {
-      triggerFileDownload(artifact.blob, artifact.file.name);
-      setShareFeedback(
-        t('పోస్టర్ మీ ఫోన్‌లోకి డౌన్‌లోడ్ అయింది!', 'Poster image downloaded!'),
-      );
-      return;
-    }
-
-    void onRenderNow().then((fresh) => {
-      if (!fresh) return;
-      triggerFileDownload(fresh.blob, fresh.file.name);
-      setShareFeedback(
-        t('పోస్టర్ మీ ఫోన్‌లోకి డౌన్‌లోడ్ అయింది!', 'Poster image downloaded!'),
-      );
-    });
-  };
-
   const handleDownloadBothClick = async () => {
     if (isDownloadingBoth) return;
-    setShareFeedback(null);
+    onShareFeedbackChange(null);
     setIsDownloadingBoth(true);
     let artA: ExportArtifact | null = null;
     let artB: ExportArtifact | null = null;
@@ -208,14 +164,14 @@ export function PosterPreviewCard({
         `telugu-church-${variantB.templateId}-${variantB.formatId}-option-b.${extB}`,
       );
 
-      setShareFeedback(
+      onShareFeedbackChange(
         t(
           'ఆప్షన్ A మరియు ఆప్షన్ B పోస్టర్లు రెండూ డౌన్‌లోడ్ అయ్యాయి!',
           'Downloaded both Option A & Option B posters!',
         ),
       );
     } catch (error) {
-      setShareFeedback(
+      onShareFeedbackChange(
         error instanceof Error
           ? error.message
           : t('రెండు పోస్టర్ల డౌన్‌లోడ్ విఫలమైంది.', 'Unable to export both A & B posters.'),
@@ -235,7 +191,7 @@ export function PosterPreviewCard({
 
   const handleWinnerClick = (winner: ABVariantId) => {
     onApplyWinner(winner);
-    setShareFeedback(
+    onShareFeedbackChange(
       winner === 'A'
         ? t('ఆప్షన్ A ఎంచుకోబడింది!', 'Option A selected for export!')
         : t('ఆప్షన్ B ఎంచుకోబడింది!', 'Option B selected for export!'),
@@ -249,21 +205,31 @@ export function PosterPreviewCard({
         ? 'aspect-[4/5]'
         : 'aspect-square';
 
+  const singleCanvasWidthClass =
+    activeConfig.formatId === 'whatsapp-status'
+      ? 'max-w-[195px] sm:max-w-[215px] lg:h-[38vh] lg:min-h-[250px] lg:max-h-[320px] lg:w-auto'
+      : 'max-w-[240px] sm:max-w-[265px] lg:h-[36vh] lg:min-h-[240px] lg:max-h-[300px] lg:w-auto';
+
   const mimeLabel = activeConfig.imageType === 'jpeg' ? 'JPG' : 'PNG';
 
   return (
     <aside
       aria-labelledby="preview-studio-heading"
-      className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5"
+      className="rounded-2xl border border-stone-200 bg-white p-2.5 shadow-sm sm:p-3.5"
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5">
         <div>
-          <span className="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-amber-900">
-            {t('లైవ్ ప్రివ్యూ', 'Live Preview')}
-          </span>
+          <div className="flex items-center gap-1.5">
+            <span className="inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-900">
+              {t('లైవ్ ప్రివ్యూ', 'Live Preview')}
+            </span>
+            <span className="text-[11px] font-medium text-stone-500">
+              {t('వాటర్‌మార్క్ లేదు', 'No Watermark')}
+            </span>
+          </div>
           <h2
             id="preview-studio-heading"
-            className="font-telugu-ui mt-1 text-base font-bold text-stone-900"
+            className="font-telugu-ui mt-0.5 text-sm font-bold text-stone-900 sm:text-base"
           >
             {formatSpec.width}×{formatSpec.height} ({formatSpec.aspectRatio})
           </h2>
@@ -310,24 +276,24 @@ export function PosterPreviewCard({
       <div
         role="region"
         aria-label={t('A/B పోలిక స్టూడియో', 'A/B Comparison Studio')}
-        className="mb-3 space-y-2 rounded-xl border border-stone-200 bg-stone-50 p-2.5"
+        className="mb-2 space-y-1 rounded-xl border border-stone-200 bg-stone-50 p-1.5"
       >
         <div className="flex flex-wrap items-center justify-between gap-1.5">
-          <span className="font-telugu-ui text-[11px] font-bold uppercase tracking-wide text-stone-600">
+          <span className="font-telugu-ui text-[10px] font-bold uppercase tracking-wide text-stone-600">
             {t('A/B పోలిక స్టూడియో', 'A/B Studio')}
           </span>
-          <span className="font-telugu-ui text-[11px] text-stone-600">
+          <span className="font-telugu-ui text-[10px] text-stone-600">
             A: {uiLang === 'en' ? themeA.nameEn : themeA.nameTe} • B:{' '}
             {uiLang === 'en' ? themeB.nameEn : themeB.nameTe}
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+        <div className="grid grid-cols-3 gap-1">
           <button
             type="button"
             aria-pressed={compareView === 'edit' && activeVariant === 'A'}
             onClick={() => onSelectVariant('A')}
-            className={`font-telugu-ui min-h-[44px] rounded-lg border px-2.5 py-1.5 text-xs font-bold transition ${
+            className={`font-telugu-ui min-h-[34px] rounded-lg border px-1.5 py-1 text-[11px] font-bold transition ${
               compareView === 'edit' && activeVariant === 'A'
                 ? 'border-[#102447] bg-[#102447] text-white'
                 : 'border-stone-200 bg-white text-stone-800 hover:bg-stone-100'
@@ -340,7 +306,7 @@ export function PosterPreviewCard({
             type="button"
             aria-pressed={compareView === 'edit' && activeVariant === 'B'}
             onClick={() => onSelectVariant('B')}
-            className={`font-telugu-ui min-h-[44px] rounded-lg border px-2.5 py-1.5 text-xs font-bold transition ${
+            className={`font-telugu-ui min-h-[34px] rounded-lg border px-1.5 py-1 text-[11px] font-bold transition ${
               compareView === 'edit' && activeVariant === 'B'
                 ? 'border-[#102447] bg-[#102447] text-white'
                 : 'border-stone-200 bg-white text-stone-800 hover:bg-stone-100'
@@ -353,13 +319,13 @@ export function PosterPreviewCard({
             type="button"
             aria-pressed={compareView === 'split'}
             onClick={() => onChangeCompareView('split')}
-            className={`font-telugu-ui inline-flex min-h-[44px] items-center justify-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition ${
+            className={`font-telugu-ui inline-flex min-h-[34px] items-center justify-center gap-1 rounded-lg border px-1.5 py-1 text-[11px] font-bold transition ${
               compareView === 'split'
                 ? 'border-[#102447] bg-[#102447] text-white'
                 : 'border-stone-200 bg-white text-stone-800 hover:bg-stone-100'
             }`}
           >
-            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+            <SlidersHorizontal className="h-3 w-3" aria-hidden="true" />
             <span>{t('A | B స్ప్లిట్', 'A | B Split')}</span>
           </button>
 
@@ -367,41 +333,41 @@ export function PosterPreviewCard({
             type="button"
             aria-pressed={compareView === 'side-by-side'}
             onClick={() => onChangeCompareView('side-by-side')}
-            className={`font-telugu-ui inline-flex min-h-[44px] items-center justify-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition ${
+            className={`font-telugu-ui inline-flex min-h-[34px] items-center justify-center gap-1 rounded-lg border px-1.5 py-1 text-[11px] font-bold transition ${
               compareView === 'side-by-side'
                 ? 'border-[#102447] bg-[#102447] text-white'
                 : 'border-stone-200 bg-white text-stone-800 hover:bg-stone-100'
             }`}
           >
-            <Columns2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <Columns2 className="h-3 w-3" aria-hidden="true" />
             <span>{t('పక్కపక్కనే', 'Side-by-Side')}</span>
           </button>
 
           <button
             type="button"
             onClick={onAutoSuggestB}
-            className="font-telugu-ui inline-flex min-h-[44px] items-center justify-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-bold text-amber-950 transition hover:bg-amber-100"
+            className="font-telugu-ui inline-flex min-h-[34px] items-center justify-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-1.5 py-1 text-[11px] font-bold text-amber-950 transition hover:bg-amber-100"
           >
-            <Sparkles className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
+            <Sparkles className="h-3 w-3 text-amber-700" aria-hidden="true" />
             <span>{t('ఆటో B సూచించు', 'Auto-Suggest B')}</span>
           </button>
 
           <button
             type="button"
             onClick={onSwapAB}
-            className="font-telugu-ui inline-flex min-h-[44px] items-center justify-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-bold text-stone-800 transition hover:bg-stone-100"
+            className="font-telugu-ui inline-flex min-h-[34px] items-center justify-center gap-1 rounded-lg border border-stone-200 bg-white px-1.5 py-1 text-[11px] font-bold text-stone-800 transition hover:bg-stone-100"
           >
-            <ArrowLeftRight className="h-3.5 w-3.5 text-[#102447]" aria-hidden="true" />
+            <ArrowLeftRight className="h-3 w-3 text-[#102447]" aria-hidden="true" />
             <span>{t('A ↔ B మార్చు', 'Swap A ↔ B')}</span>
           </button>
         </div>
       </div>
 
       {/* Responsive Preview Canvas Stage */}
-      <div className="flex flex-col items-center rounded-2xl border border-stone-200 bg-stone-100/90 p-3">
+      <div className="flex flex-col items-center rounded-2xl border border-stone-200 bg-stone-100/90 p-2">
         {compareView === 'edit' && (
           <div
-            className={`relative w-full max-w-[340px] overflow-hidden rounded-xl bg-[#102447] shadow-lg ${aspectClass}`}
+            className={`relative w-full overflow-hidden rounded-xl bg-[#102447] shadow-lg ${singleCanvasWidthClass} ${aspectClass}`}
           >
             <canvas
               ref={singleCanvasRef}
@@ -414,7 +380,7 @@ export function PosterPreviewCard({
         {compareView === 'split' && (
           <>
             <div
-              className={`relative w-full max-w-[340px] overflow-hidden rounded-xl bg-[#102447] shadow-lg ${aspectClass}`}
+              className={`relative w-full overflow-hidden rounded-xl bg-[#102447] shadow-lg ${singleCanvasWidthClass} ${aspectClass}`}
             >
               <canvas
                 ref={canvasARef}
@@ -545,22 +511,22 @@ export function PosterPreviewCard({
       </div>
 
       {activeConfig.showSafeZones && (
-        <p className="font-telugu-ui mt-2 text-center text-[11px] text-amber-800">
+        <p className="font-telugu-ui mt-1.5 text-center text-[10px] text-amber-800">
           {t(
-            'గమనిక: పసుపు సేఫ్-జోన్ గీతలు ప్రివ్యూలో మాత్రమే కనిపిస్తాయి — డౌన్‌లోడ్/షేర్ చేసిన పోస్టర్‌లో రావు.',
-            'Note: Amber safe-zone lines appear in preview only — never in exported images.',
+            'గమనిక: పసుపు సేఫ్-జోన్ గీతలు ప్రివ్యూలో మాత్రమే — ఎగుమతిలో రావు.',
+            'Safe-zone lines are preview-only — never exported.',
           )}
         </p>
       )}
 
       {/* Instant 1-Tap Share & Download Actions */}
-      <div className="mt-4 space-y-2.5">
+      <div className="mt-2 space-y-1.5">
         {compareView !== 'edit' && (
           <button
             type="button"
             disabled={isDownloadingBoth}
             onClick={() => void handleDownloadBothClick()}
-            className="font-telugu-ui flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-950 transition hover:bg-amber-100 disabled:opacity-60 sm:text-sm"
+            className="font-telugu-ui flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-950 transition hover:bg-amber-100 disabled:opacity-60"
           >
             {isDownloadingBoth ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -575,19 +541,19 @@ export function PosterPreviewCard({
 
         <button
           type="button"
-          onClick={handleShareClick}
+          onClick={onSharePoster}
           disabled={isRendering || !artifact}
-          className="font-telugu-ui flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60 sm:text-base"
+          className="font-telugu-ui flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <Share2 className="h-5 w-5" aria-hidden="true" />
           <span>{t('వాట్సాప్‌లో షేర్ చేయండి', 'Share to WhatsApp')}</span>
         </button>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-1.5">
           <button
             type="button"
-            onClick={handleDownloadClick}
-            className="font-telugu-ui flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#102447] bg-[#102447] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#19376d] sm:text-sm"
+            onClick={onDownloadPoster}
+            className="font-telugu-ui flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-[#102447] bg-[#102447] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#19376d]"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <span>{t('డౌన్‌లోడ్', 'Download Image')}</span>
@@ -596,7 +562,7 @@ export function PosterPreviewCard({
           <button
             type="button"
             onClick={() => void handleSaveDraftClick()}
-            className="font-telugu-ui flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-800 transition hover:bg-stone-50 sm:text-sm"
+            className="font-telugu-ui flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-bold text-stone-800 transition hover:bg-stone-50"
           >
             <BookmarkPlus className="h-4 w-4 text-[#102447]" aria-hidden="true" />
             <span>

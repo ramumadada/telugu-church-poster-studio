@@ -25,6 +25,8 @@ import {
   POSTER_FILTER_LIST,
   POSTER_FILTERS,
   POSTER_THEMES,
+  QUICK_HONORIFIC_CHIPS,
+  buildQuickTimingChips,
   renderPosterArtifact,
   renderPosterToCanvas,
   resolveActiveFilter,
@@ -971,5 +973,19 @@ describe('A/B Variant Generator (`createOptimalABVariant`)', () => {
         expect(optionB.fields.portraitFrameStyle).not.toBe(optionA.fields.portraitFrameStyle);
       }
     }
+  });
+
+  it('builds NFC-safe 1-tap timing presets anchored to upcoming Sunday and Friday', () => {
+    // Wednesday 2026-12-16 -> next Sunday is 20 Dec, next Friday is 18 Dec
+    const wednesday = new Date(2026, 11, 16);
+    const chips = buildQuickTimingChips(wednesday);
+    expect(chips).toHaveLength(4);
+    expect(chips[0]?.chipLabelTe).toContain('20 Dec');
+    expect(chips[1]?.chipLabelTe).toContain('18 Dec');
+    for (const chip of chips) {
+      expect(chip.value).toBe(chip.value.normalize('NFC'));
+    }
+    expect(QUICK_HONORIFIC_CHIPS).toContain('దైవజనులు');
+    expect(QUICK_HONORIFIC_CHIPS).toContain('పాస్టర్');
   });
 });

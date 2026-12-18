@@ -1,15 +1,21 @@
-import { useState, type ChangeEvent } from 'react';
+import { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import {
   BookOpen,
   ChevronDown,
   ChevronUp,
+  Clock,
   ImagePlus,
   Phone,
+  RefreshCw,
   Trash2,
   UserCheck,
+  X,
 } from 'lucide-react';
+import { getCuratedVersesForTemplate } from '../lib/bible';
 import {
   PORTRAIT_FRAME_LIST,
+  QUICK_HONORIFIC_CHIPS,
+  buildQuickTimingChips,
   formatVerseDisplayText,
   getPosterTemplate,
   type PrimaryEditableFieldKey,
@@ -69,6 +75,10 @@ export function StructuredFieldsEditor({
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isCompressingPortrait, setIsCompressingPortrait] = useState<boolean>(false);
   const [isCompressingLogo, setIsCompressingLogo] = useState<boolean>(false);
+  const [isSwappingVerse, setIsSwappingVerse] = useState<boolean>(false);
+  const activeInputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
+
+  const quickTimingChips = useMemo(() => buildQuickTimingChips(), []);
 
   const primaryKeySet = new Set<PrimaryEditableFieldKey>(
     templateSpec.primaryFields.map((f) => f.key),
@@ -236,8 +246,34 @@ export function StructuredFieldsEditor({
   };
 
   const trackCaret = (fieldId: FocusableFieldId, target: HTMLInputElement | HTMLTextAreaElement) => {
+    activeInputRef.current = target;
     setActiveFieldId(fieldId);
     setActiveCaretPos(target.selectionStart ?? target.value.length);
+  };
+
+  const handleQuickSwapVerse = async () => {
+    if (isSwappingVerse) return;
+    setIsSwappingVerse(true);
+    try {
+      const presets = await getCuratedVersesForTemplate(config.templateId);
+      if (presets.length === 0) return;
+      const currentIdx = presets.findIndex(
+        (item) =>
+          (fields.verse.referenceEn && item.selection.referenceEn === fields.verse.referenceEn) ||
+          item.selection.textTe === fields.verse.textTe,
+      );
+      const nextPreset = presets[(currentIdx + 1) % presets.length];
+      if (!nextPreset) return;
+      onUpdateFields((prev) => ({
+        ...prev,
+        verse: nextPreset.selection,
+      }));
+    } catch {
+      // Fallback safely to opening full modal if curated JSON fails
+      onOpenBiblePicker();
+    } finally {
+      setIsSwappingVerse(false);
+    }
   };
 
   const handlePortraitUpload = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -300,20 +336,32 @@ export function StructuredFieldsEditor({
             >
               {labelText}
             </label>
-            <input
-              id="field-event-title-te"
-              type="text"
-              value={fields.eventTitleTe}
-              onFocus={(e) => trackCaret('eventTitleTe', e.currentTarget)}
-              onClick={(e) => trackCaret('eventTitleTe', e.currentTarget)}
-              onKeyUp={(e) => trackCaret('eventTitleTe', e.currentTarget)}
-              onChange={(e) => {
-                setTextField('eventTitleTe', e.currentTarget.value);
-                trackCaret('eventTitleTe', e.currentTarget);
-              }}
-              placeholder={templateSpec.defaultFields.eventTitleTe}
-              className="font-telugu-ui min-h-[44px] w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-base font-semibold text-stone-900 focus:border-[#102447] focus:outline-2 focus:outline-[#102447]/20"
-            />
+            <div className="relative flex items-center">
+              <input
+                id="field-event-title-te"
+                type="text"
+                value={fields.eventTitleTe}
+                onFocus={(e) => trackCaret('eventTitleTe', e.currentTarget)}
+                onClick={(e) => trackCaret('eventTitleTe', e.currentTarget)}
+                onKeyUp={(e) => trackCaret('eventTitleTe', e.currentTarget)}
+                onChange={(e) => {
+                  setTextField('eventTitleTe', e.currentTarget.value);
+                  trackCaret('eventTitleTe', e.currentTarget);
+                }}
+                placeholder={templateSpec.defaultFields.eventTitleTe}
+                className="font-telugu-ui min-h-[44px] w-full rounded-xl border border-stone-300 bg-white py-2 pl-3.5 pr-11 text-base font-semibold text-stone-900 focus:border-[#102447] focus:outline-2 focus:outline-[#102447]/20"
+              />
+              {fields.eventTitleTe && (
+                <button
+                  type="button"
+                  aria-label={t('హెడింగ్ ఖాళీ చేయి', 'Clear heading text')}
+                  onClick={() => setTextField('eventTitleTe', '')}
+                  className="absolute right-1 inline-flex h-9 w-9 items-center justify-center rounded-lg text-stone-400 hover:bg-stone-100 hover:text-stone-700"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
           </div>
         );
 
@@ -344,26 +392,63 @@ export function StructuredFieldsEditor({
 
       case 'dateTimeLabel':
         return (
-          <div key={promptKey}>
+          <div key={promptKey} className="space-y-1.5">
             <label
               htmlFor="field-datetime-te"
-              className="font-telugu-ui mb-1 block text-sm font-semibold text-stone-800"
+              className="font-telugu-ui flex items-center gap-1.5 text-sm font-semibold text-stone-800"
             >
-              {labelText}
+              <Clock className="h-4 w-4 text-[#102447]" aria-hidden="true" />
+              <span>{labelText}</span>
             </label>
-            <input
-              id="field-datetime-te"
-              type="text"
-              value={fields.dateTimeLabel}
-              onFocus={(e) => trackCaret('dateTimeLabel', e.currentTarget)}
-              onClick={(e) => trackCaret('dateTimeLabel', e.currentTarget)}
-              onKeyUp={(e) => trackCaret('dateTimeLabel', e.currentTarget)}
-              onChange={(e) => {
-                setTextField('dateTimeLabel', e.currentTarget.value);
-                trackCaret('dateTimeLabel', e.currentTarget);
-              }}
-              className="font-telugu-ui min-h-[44px] w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm text-stone-900 focus:border-[#102447] focus:outline-2 focus:outline-[#102447]/20"
-            />
+            <div className="relative flex items-center">
+              <input
+                id="field-datetime-te"
+                type="text"
+                value={fields.dateTimeLabel}
+                onFocus={(e) => trackCaret('dateTimeLabel', e.currentTarget)}
+                onClick={(e) => trackCaret('dateTimeLabel', e.currentTarget)}
+                onKeyUp={(e) => trackCaret('dateTimeLabel', e.currentTarget)}
+                onChange={(e) => {
+                  setTextField('dateTimeLabel', e.currentTarget.value);
+                  trackCaret('dateTimeLabel', e.currentTarget);
+                }}
+                className="font-telugu-ui min-h-[44px] w-full rounded-xl border border-stone-300 bg-white py-2 pl-3.5 pr-11 text-sm text-stone-900 focus:border-[#102447] focus:outline-2 focus:outline-[#102447]/20"
+              />
+              {fields.dateTimeLabel && (
+                <button
+                  type="button"
+                  aria-label={t('సమయం ఖాళీ చేయి', 'Clear schedule text')}
+                  onClick={() => setTextField('dateTimeLabel', '')}
+                  className="absolute right-1 inline-flex h-9 w-9 items-center justify-center rounded-lg text-stone-400 hover:bg-stone-100 hover:text-stone-700"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+            <div
+              role="group"
+              aria-label={t('1-ట్యాప్ సమయ ఎంపికలు', '1-Tap Timing Presets')}
+              className="flex gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible"
+            >
+              {quickTimingChips.map((chip) => {
+                const active = fields.dateTimeLabel === chip.value;
+                return (
+                  <button
+                    key={chip.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setTextField('dateTimeLabel', chip.value)}
+                    className={`font-telugu-ui min-h-[38px] shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                      active
+                        ? 'border-[#102447] bg-[#102447] text-white'
+                        : 'border-amber-200 bg-amber-50/70 text-stone-800 hover:bg-amber-100'
+                    }`}
+                  >
+                    <span>{uiLang === 'en' ? chip.chipLabelEn : chip.chipLabelTe}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         );
 
@@ -376,19 +461,31 @@ export function StructuredFieldsEditor({
             >
               {labelText}
             </label>
-            <input
-              id="field-venue-te"
-              type="text"
-              value={fields.venueOrAddress}
-              onFocus={(e) => trackCaret('venueOrAddress', e.currentTarget)}
-              onClick={(e) => trackCaret('venueOrAddress', e.currentTarget)}
-              onKeyUp={(e) => trackCaret('venueOrAddress', e.currentTarget)}
-              onChange={(e) => {
-                setTextField('venueOrAddress', e.currentTarget.value);
-                trackCaret('venueOrAddress', e.currentTarget);
-              }}
-              className="font-telugu-ui min-h-[44px] w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm text-stone-900 focus:border-[#102447] focus:outline-2 focus:outline-[#102447]/20"
-            />
+            <div className="relative flex items-center">
+              <input
+                id="field-venue-te"
+                type="text"
+                value={fields.venueOrAddress}
+                onFocus={(e) => trackCaret('venueOrAddress', e.currentTarget)}
+                onClick={(e) => trackCaret('venueOrAddress', e.currentTarget)}
+                onKeyUp={(e) => trackCaret('venueOrAddress', e.currentTarget)}
+                onChange={(e) => {
+                  setTextField('venueOrAddress', e.currentTarget.value);
+                  trackCaret('venueOrAddress', e.currentTarget);
+                }}
+                className="font-telugu-ui min-h-[44px] w-full rounded-xl border border-stone-300 bg-white py-2 pl-3.5 pr-11 text-sm text-stone-900 focus:border-[#102447] focus:outline-2 focus:outline-[#102447]/20"
+              />
+              {fields.venueOrAddress && (
+                <button
+                  type="button"
+                  aria-label={t('చిరునామా ఖాళీ చేయి', 'Clear location text')}
+                  onClick={() => setTextField('venueOrAddress', '')}
+                  className="absolute right-1 inline-flex h-9 w-9 items-center justify-center rounded-lg text-stone-400 hover:bg-stone-100 hover:text-stone-700"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
           </div>
         );
 
@@ -402,27 +499,49 @@ export function StructuredFieldsEditor({
               >
                 {labelText}
               </label>
-              <button
-                type="button"
-                aria-pressed={isDaivajanuluEnabled}
-                onClick={() =>
-                  onUpdateFields((prev) => ({
-                    ...prev,
-                    speakerHonorific:
-                      prev.speakerHonorific.trim() === DAIVAJANULU_HONORIFIC
-                        ? ''
-                        : DAIVAJANULU_HONORIFIC,
-                  }))
-                }
-                className={`font-telugu-ui inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
-                  isDaivajanuluEnabled
-                    ? 'border-[#102447] bg-[#102447] text-white'
-                    : 'border-stone-300 bg-white text-stone-700 hover:bg-stone-100'
-                }`}
-              >
-                <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>దైవజనులు</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-1">
+                <button
+                  type="button"
+                  aria-pressed={isDaivajanuluEnabled}
+                  onClick={() =>
+                    onUpdateFields((prev) => ({
+                      ...prev,
+                      speakerHonorific:
+                        prev.speakerHonorific.trim() === DAIVAJANULU_HONORIFIC
+                          ? ''
+                          : DAIVAJANULU_HONORIFIC,
+                    }))
+                  }
+                  className={`font-telugu-ui inline-flex min-h-[40px] items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#102447] ${
+                    isDaivajanuluEnabled
+                      ? 'border-[#102447] bg-[#102447] text-white'
+                      : 'border-stone-300 bg-white text-stone-700 hover:bg-stone-100'
+                  }`}
+                >
+                  <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>దైవజనులు</span>
+                </button>
+                {QUICK_HONORIFIC_CHIPS.slice(1).map((titleChip) => {
+                  const active = fields.speakerHonorific.trim() === titleChip;
+                  return (
+                    <button
+                      key={titleChip}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() =>
+                        setTextField('speakerHonorific', active ? '' : titleChip)
+                      }
+                      className={`font-telugu-ui min-h-[40px] rounded-lg border px-2 py-1 text-[11px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#102447] ${
+                        active
+                          ? 'border-[#102447] bg-[#102447] text-white'
+                          : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-100'
+                      }`}
+                    >
+                      {titleChip}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -452,6 +571,13 @@ export function StructuredFieldsEditor({
             {templateSpec.supportsPortrait && (
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-stone-200/80 pt-2.5">
                 <div className="flex flex-wrap items-center gap-2">
+                  {fields.portraitDataUrl && (
+                    <img
+                      src={fields.portraitDataUrl}
+                      alt={t('ప్రస్తుత ఫోటో ప్రివ్యూ', 'Current speaker portrait')}
+                      className="h-11 w-11 shrink-0 rounded-full border-2 border-amber-400 object-cover shadow-xs"
+                    />
+                  )}
                   <label className="font-telugu-ui inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-800 transition hover:bg-stone-50">
                     <ImagePlus className="h-4 w-4 text-[#102447]" aria-hidden="true" />
                     <span>
@@ -615,13 +741,24 @@ export function StructuredFieldsEditor({
                 </span>
               </div>
 
-              <button
-                type="button"
-                onClick={onOpenBiblePicker}
-                className="font-telugu-ui min-h-[44px] rounded-xl bg-[#102447] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#19376d] sm:text-sm"
-              >
-                {t('వాక్యం మార్చు / ఎంచుకోండి', 'Pick Bible Verse')}
-              </button>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={isSwappingVerse}
+                  onClick={() => void handleQuickSwapVerse()}
+                  className="font-telugu-ui inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-amber-400 bg-white px-3 py-2 text-xs font-bold text-[#102447] transition hover:bg-amber-50 disabled:opacity-60"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${isSwappingVerse ? 'animate-spin' : ''}`} aria-hidden="true" />
+                  <span>{t('తదుపరి వాక్యం', 'Next Verse')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenBiblePicker}
+                  className="font-telugu-ui min-h-[44px] rounded-xl bg-[#102447] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#19376d] sm:text-sm"
+                >
+                  {t('వాక్యం మార్చు / ఎంచుకోండి', 'Pick Bible Verse')}
+                </button>
+              </div>
             </div>
 
             <div className="mt-2.5 rounded-lg border border-amber-200/80 bg-white p-3">
@@ -731,7 +868,15 @@ export function StructuredFieldsEditor({
       </div>
 
       <div className="space-y-4">
-        <PhoneticTeluguBar activeField={buildActiveTarget()} t={t} />
+        <PhoneticTeluguBar
+          activeField={buildActiveTarget()}
+          onAfterInsert={() => {
+            window.requestAnimationFrame(() =>
+              activeInputRef.current?.focus({ preventScroll: true }),
+            );
+          }}
+          t={t}
+        />
 
         {uploadError && (
           <div
