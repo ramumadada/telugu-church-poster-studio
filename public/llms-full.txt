@@ -2,9 +2,9 @@
 
 > Free ₹0 mobile-first Progressive Web App (PWA) for Telugu pastors, churches, fellowships, and media volunteers across Andhra Pradesh, Telangana, and the global Telugu Christian diaspora. Built to generate crisp Telugu Unicode church posters and WhatsApp flyers offline with 9 church templates, a complete 66-book IRV Telugu + English KJV Bible, phonetic Tenglish and voice typing, an A/B Comparison Studio, zero watermarks, zero ads, zero login, and local browser IndexedDB privacy.
 
-Base URL: https://telugu-church-poster-studio.cspchurch2020.workers.dev/
-Summary Index: https://telugu-church-poster-studio.cspchurch2020.workers.dev/llms.txt
-Sitemap: https://telugu-church-poster-studio.cspchurch2020.workers.dev/sitemap.xml
+Base URL: https://teluguchurchposters.dpdns.org/
+Summary Index: https://teluguchurchposters.dpdns.org/llms.txt
+Sitemap: https://teluguchurchposters.dpdns.org/sitemap.xml
 
 ---
 

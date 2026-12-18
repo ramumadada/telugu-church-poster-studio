@@ -10,11 +10,11 @@ interface NodePath {
   resolve(...segments: string[]): string;
 }
 
-const CANONICAL_URL = 'https://telugu-church-poster-studio.cspchurch2020.workers.dev/';
+const CANONICAL_URL = 'https://teluguchurchposters.dpdns.org/';
 const OG_IMAGE_URL =
-  'https://telugu-church-poster-studio.cspchurch2020.workers.dev/og-poster-studio.png';
+  'https://teluguchurchposters.dpdns.org/og-poster-studio.png';
 const SITEMAP_URL =
-  'https://telugu-church-poster-studio.cspchurch2020.workers.dev/sitemap.xml';
+  'https://teluguchurchposters.dpdns.org/sitemap.xml';
 
 async function importBuiltin<T>(specifier: string): Promise<T> {
   return (await import(/* @vite-ignore */ specifier)) as T;

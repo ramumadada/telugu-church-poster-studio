@@ -1,5 +1,5 @@
 # Telugu Church Poster Studio — Crawler & AI Search Discovery Policy
-# Canonical: https://telugu-church-poster-studio.cspchurch2020.workers.dev/
+# Canonical: https://teluguchurchposters.dpdns.org/
 # AI Context: /llms.txt and /llms-full.txt
 
 User-agent: *
@@ -50,4 +50,4 @@ User-agent: DuckAssistBot
 Allow: /
 Disallow: /api/
 
-Sitemap: https://telugu-church-poster-studio.cspchurch2020.workers.dev/sitemap.xml
+Sitemap: https://teluguchurchposters.dpdns.org/sitemap.xml

@@ -34,8 +34,8 @@ interface JsonLdNode {
   [key: string]: unknown;
 }
 
-const CANONICAL_URL = 'https://telugu-church-poster-studio.cspchurch2020.workers.dev/';
-const BASE_ID = 'https://telugu-church-poster-studio.cspchurch2020.workers.dev/#';
+const CANONICAL_URL = 'https://teluguchurchposters.dpdns.org/';
+const BASE_ID = 'https://teluguchurchposters.dpdns.org/#';
 
 async function importBuiltin<T>(specifier: string): Promise<T> {
   return (await import(/* @vite-ignore */ specifier)) as T;

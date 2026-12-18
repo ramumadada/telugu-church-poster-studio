@@ -1,7 +1,7 @@
 import type { PosterConfig, UiLanguage } from '../../types/poster';
 
 export const CANONICAL_STUDIO_URL =
-  'https://telugu-church-poster-studio.cspchurch2020.workers.dev/';
+  'https://teluguchurchposters.dpdns.org/';
 
 function pickLocalizedPair(
   te: string,
