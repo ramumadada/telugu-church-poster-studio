@@ -1,0 +1,30 @@
+# Telugu Church Poster Studio (తెలుగు చర్చి పోస్టర్ స్టూడియో)
+
+> Free ₹0 mobile-first Progressive Web App (PWA) for creating authentic Telugu Unicode church posters and WhatsApp flyers. Features 9 church event templates, offline 66-book IRV Telugu + KJV Bible lookup, phonetic Tenglish and voice typing, A/B comparison, zero ads, zero watermarks, zero login, and 100% local browser IndexedDB privacy.
+
+Base URL: https://telugu-church-poster-studio.cspchurch2020.workers.dev/
+
+## Verified Capabilities & Inventory
+
+- **9 Church Poster Templates:** Sunday Worship (`ఆదివారం ఆరాధన`), Friday Fasting Prayer (`ఉపవాస ప్రార్థన`), All-Night Prayer (`రాత్రి ప్రార్థన`), House Dedication (`గృహ ప్రతిష్ట`), Revival & Gospel Meeting (`సువార్త సభలు`), VBS Announcement (`VBS వేసవి బైబిల్ పాఠశాల`), Member Birthday Blessing (`పుట్టినరోజు శుభాకాంక్షలు`), Condolence / Memorial (`ప్రభువు నందు నిద్రించిన...`), and Sunday Sermon Takeaway (`ఆదివారం వాక్య సారాంశం`).
+- **3 WhatsApp Export Formats:** `1080×1920` WhatsApp Status (`9:16` with top/bottom safe zones), `1080×1350` WhatsApp Group (`4:5`), and `1080×1080` Square (`1:1`), exported as lossless PNG or adaptive `<= 1 MB` JPEG (`0.82` -> `0.75` -> `0.68`) with zero watermarks.
+- **Telugu Unicode Typography & Fonts:** Canonical Unicode NFC preserving ZWJ/ZWNJ, `Intl.Segmenter` akshara-safe line wrapping protecting Telugu conjuncts (`క్ష`, `శ్రీ`, `త్ర`, `జ్ఞ`, `ప్ర`, `స్త్రీ`), and **5 self-hosted SIL OFL 1.1 Telugu fonts** (`Anek Telugu`, `Noto Sans Telugu`, `Ramabhadra`, `Mandali`, `Peddana` across 7 WOFF2 files) organized into **4 curated font pairs**.
+- **Visual Design Controls:** **5 color themes** (including `Dignified Slate & Silver` for memorials), **5 design styles**, **12 photo filters** with 5 time-of-day modes, **10 border frames**, **9 portrait frames**, and **8 built-in offline SVG scenic backdrops** (plus optional Wikimedia Commons and Lorem Picsum online search).
+- **Offline 66-Book Bible:** Complete **66-book IRV Telugu (2019)** and **English KJV** dataset (39 OT + 27 NT, 1,189 chapters) stored as lazy-loaded per-book JSONs with **36 curated template-matched verses**, searchable in Telugu script, English, or Tenglish (`yohanu 3:16`, `keerthana 23`).
+- **Phonetic, Voice & Concept-to-Poster Engine:** Offline Tenglish-to-Telugu phonetic transliteration backed by 322 curated Christian vocabulary entries, `te-IN` / `en-IN` Web Speech API voice typing, **32 Christian concept intent rules**, **12 quick presets**, and **12 seasonal/liturgical calendar windows** generating 8 daily showcase cards.
+- **A/B Comparison Studio & Local Privacy:** Side-by-side Option A vs Option B layout generator, Condolence dignity mode (no footer credit or promo text on memorial cards), and local-only browser `IndexedDB` Brand Vault & drafts with JSON backup/restore.
+- **Cost & Access:** ₹0 / Free forever, zero ads, zero paywalls, zero login required, works offline after first load.
+
+## Core Documentation & Endpoints
+
+- [Web Studio App](https://telugu-church-poster-studio.cspchurch2020.workers.dev/)
+- [Full Technical & Ministry Specification (llms-full.txt)](https://telugu-church-poster-studio.cspchurch2020.workers.dev/llms-full.txt)
+- [XML Sitemap](https://telugu-church-poster-studio.cspchurch2020.workers.dev/sitemap.xml)
+
+## Licensing & Attribution
+
+- **IRV Telugu Bible (2019):** Provided by Bridge Connectivity Solutions Pvt. Ltd. under CC BY-SA 4.0.
+- **English KJV Bible:** Public Domain.
+- **Self-Hosted Telugu Web Fonts:** SIL Open Font License 1.1 (`Anek Telugu`, `Noto Sans Telugu`, `Ramabhadra`, `Mandali`, `Peddana`).
+- **Optional Online Background Sources:** Wikimedia Commons (Creative Commons / Public Domain) and Lorem Picsum, paired with 8 built-in offline CC0 SVG scenic backdrops.
+- **FCRA & Non-Commercial Compliance:** ₹0 free ministry tool with zero donations, zero fundraising links, and zero server-side tracking of church assets.

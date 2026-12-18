@@ -4,6 +4,7 @@ import {
   BookmarkPlus,
   CheckCircle2,
   Columns2,
+  Copy,
   Download,
   Loader2,
   Share2,
@@ -17,7 +18,11 @@ import {
   renderPosterArtifact,
   renderPosterToCanvas,
 } from '../lib/poster';
-import { triggerFileDownload } from '../lib/share';
+import {
+  buildPosterWhatsAppCaption,
+  copyTextToClipboard,
+  triggerFileDownload,
+} from '../lib/share';
 import type {
   ABCompareViewMode,
   ABVariantId,
@@ -195,6 +200,19 @@ export function PosterPreviewCard({
       winner === 'A'
         ? t('ఆప్షన్ A ఎంచుకోబడింది!', 'Option A selected for export!')
         : t('ఆప్షన్ B ఎంచుకోబడింది!', 'Option B selected for export!'),
+    );
+  };
+
+  const handleCopyCaptionClick = async () => {
+    const caption = buildPosterWhatsAppCaption(activeConfig, uiLang);
+    const copied = await copyTextToClipboard(caption);
+    onShareFeedbackChange(
+      copied
+        ? t('వాట్సాప్ క్యాప్షన్ కాపీ అయింది!', 'WhatsApp caption copied!')
+        : t(
+            'క్యాప్షన్ కాపీ విఫలమైంది. దిగువ క్యాప్షన్ నుండి కాపీ చేయండి.',
+            'Unable to copy caption automatically.',
+          ),
     );
   };
 
@@ -577,9 +595,17 @@ export function PosterPreviewCard({
           <div
             role="status"
             aria-live="polite"
-            className="font-telugu-ui rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-950"
+            className="font-telugu-ui flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-950"
           >
-            {shareFeedback}
+            <span className="min-w-0 flex-1">{shareFeedback}</span>
+            <button
+              type="button"
+              onClick={() => void handleCopyCaptionClick()}
+              className="inline-flex min-h-[28px] shrink-0 items-center gap-1 rounded-full border border-emerald-300 bg-white px-2.5 py-0.5 text-[11px] font-bold text-emerald-900 shadow-2xs transition hover:bg-emerald-100"
+            >
+              <Copy className="h-3 w-3" aria-hidden="true" />
+              <span>{t('వాట్సాప్ క్యాప్షన్ కాపీ', 'Copy WhatsApp Caption')}</span>
+            </button>
           </div>
         )}
       </div>

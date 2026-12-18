@@ -25,7 +25,54 @@ export default defineConfig({
         orientation: 'portrait',
         start_url: '/',
         scope: '/',
+        id: '/',
+        dir: 'ltr',
         lang: 'te-IN',
+        categories: ['utilities', 'productivity', 'design'],
+        shortcuts: [
+          {
+            name: 'Sunday Worship',
+            short_name: 'ఆదివారపు ఆరాధన',
+            description:
+              'Design a Telugu Sunday Worship service poster & WhatsApp flyer',
+            url: '/?template=sunday-worship',
+            icons: [
+              {
+                src: '/icons/icon-192.png',
+                sizes: '192x192',
+                type: 'image/png',
+              },
+            ],
+          },
+          {
+            name: 'Fast Prayer / Upavasa',
+            short_name: 'ఉపవాస ప్రార్థన',
+            description:
+              'Design a Telugu Fasting Prayer (ఉపవాస ప్రార్థన) flyer',
+            url: '/?template=fasting-prayer',
+            icons: [
+              {
+                src: '/icons/icon-192.png',
+                sizes: '192x192',
+                type: 'image/png',
+              },
+            ],
+          },
+          {
+            name: 'Sermon Takeaway',
+            short_name: 'వాక్య సారాంశం',
+            description:
+              'Design a Telugu Sermon Takeaway quote card for WhatsApp',
+            url: '/?template=sermon-takeaway',
+            icons: [
+              {
+                src: '/icons/icon-192.png',
+                sizes: '192x192',
+                type: 'image/png',
+              },
+            ],
+          },
+        ],
         icons: [
           {
             src: '/icons/icon-192.png',
@@ -49,7 +96,16 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        globIgnores: ['icons/*.png', 'icons/*.svg'],
+        globIgnores: ['icons/*.png', 'icons/*.svg', 'og-poster-studio.png'],
+        ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^template$/],
+        navigateFallbackDenylist: [
+          /^\/api\//,
+          /^\/robots\.txt$/,
+          /^\/sitemap\.xml$/,
+          /^\/llms\.txt$/,
+          /^\/llms-full\.txt$/,
+          /^\/og-poster-studio\.png$/,
+        ],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         runtimeCaching: [
           {

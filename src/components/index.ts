@@ -11,6 +11,7 @@ export * from './GenAiSettingsModal';
 export * from './PhoneticTeluguBar';
 export * from './PosterPreviewCard';
 export * from './StructuredFieldsEditor';
+export * from './StudioAeoGrowthSection';
 export * from './TemplatePicker';
 export * from './VoiceMicButton';
 export * from './WebViewBanner';

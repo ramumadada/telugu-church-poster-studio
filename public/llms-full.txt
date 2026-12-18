@@ -1,0 +1,207 @@
+# Telugu Church Poster Studio (తెలుగు చర్చి పోస్టర్ స్టూడియో) — Full Technical & Ministry Specification
+
+> Free ₹0 mobile-first Progressive Web App (PWA) for Telugu pastors, churches, fellowships, and media volunteers across Andhra Pradesh, Telangana, and the global Telugu Christian diaspora. Built to generate crisp Telugu Unicode church posters and WhatsApp flyers offline with 9 church templates, a complete 66-book IRV Telugu + English KJV Bible, phonetic Tenglish and voice typing, an A/B Comparison Studio, zero watermarks, zero ads, zero login, and local browser IndexedDB privacy.
+
+Base URL: https://telugu-church-poster-studio.cspchurch2020.workers.dev/
+Summary Index: https://telugu-church-poster-studio.cspchurch2020.workers.dev/llms.txt
+Sitemap: https://telugu-church-poster-studio.cspchurch2020.workers.dev/sitemap.xml
+
+---
+
+## 1. Quick Answer Summary
+
+**What is Telugu Church Poster Studio?**
+Telugu Church Poster Studio is a free (₹0 forever), installable, offline-capable web application (`vite-plugin-pwa`) that renders high-resolution `1080px`-wide Telugu Christian service posters, Bible verse cards, and memorial notices directly on HTML5 Canvas using self-hosted Telugu fonts and canonical Unicode NFC shaping. Unlike generic design tools that break Telugu conjuncts (`క్ష`, `శ్రీ`, `త్ర`, `జ్ఞ`, `ప్ర`, `స్త్రీ`), insert forced watermarks, or require accounts and subscriptions, every poster exports cleanly on-device for immediate WhatsApp Status (`9:16`), WhatsApp Group (`4:5`), and Square (`1:1`) sharing.
+
+---
+
+## 2. Complete Template Inventory (9 Church Templates)
+
+Defined in `src/lib/poster/templates.ts` (`TEMPLATE_LIST`):
+
+| # | Template ID | Telugu Name | English Name | Category | Default Format | Default Theme | Default Font Pair | Portrait Frame | Default Verse |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | `sunday-worship` | ఆదివారం ఆరాధన | Sunday Worship | Weekly Service | `whatsapp-status` (1080×1920) | `royal-gold` | `ramabhadra-anek` | `arch` (supported) | Psalm 122:1 (`కీర్తనలు 122:1`) |
+| 2 | `fasting-prayer` | ఉపవాస ప్రార్థన | Friday Fasting Prayer | Prayer Meeting | `whatsapp-status` (1080×1920) | `deep-maroon` | `ramabhadra-anek` | `octagon` (supported) | 2 Chronicles 7:14 (`2 దినవృత్తాంతములు 7:14`) |
+| 3 | `all-night-prayer` | రాత్రి ప్రార్థన | All-Night Prayer | Night Vigil | `whatsapp-status` (1080×1920) | `royal-gold` | `ramabhadra-mandali` | `arch` (supported) | Matthew 26:41 (`మత్తయి 26:41`) |
+| 4 | `house-dedication` | గృహ ప్రతిష్ట | House Dedication | Family Blessing | `whatsapp-group` (1080×1350) | `warm-sunrise` | `peddana-anek` | `arch` (supported) | Joshua 24:15 (`యెహోషువ 24:15`) |
+| 5 | `revival-gospel` | సువార్త సభలు | Revival & Gospel Meeting | Evangelism | `whatsapp-status` (1080×1920) | `deep-maroon` | `ramabhadra-anek` | `octagon` (supported) | Romans 1:16 (`రోమీయులకు 1:16`) |
+| 6 | `vbs-announcement` | VBS వేసవి బైబిల్ పాఠశాల | VBS Announcement | Children Ministry | `whatsapp-group` (1080×1350) | `warm-sunrise` | `anek-noto` | Not shown (`rounded`) | Proverbs 22:6 (`సామెతలు 22:6`) |
+| 7 | `birthday-blessing` | పుట్టినరోజు శుభాకాంక్షలు | Member Birthday Blessing | Member Milestone | `square` (1080×1080) | `emerald-ivory` | `peddana-anek` | `polaroid` (supported) | Numbers 6:24-25 (`సంఖ్యాకాండము 6:24-25`) |
+| 8 | `condolence-memorial` | ప్రభువు నందు నిద్రించిన... | Condolence / Memorial | Memorial & Comfort | `whatsapp-group` (1080×1350) | `dignified-slate` (enforced) | `ramabhadra-mandali` | `oval` (supported) | Revelation 14:13 (`ప్రకటన 14:13`) |
+| 9 | `sermon-takeaway` | ఆదివారం వాక్య సారాంశం | Sunday Sermon Takeaway | Discipleship Card | `whatsapp-group` (1080×1350) | `emerald-ivory` | `anek-noto` | Not shown (`circle`) | Isaiah 41:10 (`యెషయా 41:10`) |
+
+---
+
+## 3. WhatsApp Export Formats, Safe Zones & Compression (3 Formats)
+
+Defined in `src/lib/poster/formats.ts` (`EXPORT_FORMAT_LIST`) and `src/lib/poster/exporter.ts`:
+
+| Format ID | Telugu Label | English Label | Canvas Size (px) | Aspect Ratio | Safe Zone Insets (px) | Primary Use Case |
+|---|---|---|---|---|---|---|
+| `whatsapp-status` | వాట్సాప్ స్టేటస్ | WhatsApp Status (9:16) | `1080×1920` | `9:16` | Top `180`, Bottom `220`, Left `72`, Right `72` | Full-screen vertical WhatsApp Status & Instagram Stories with top/bottom overlay clearance |
+| `whatsapp-group` | వాట్సాప్ గ్రూప్ | WhatsApp Group (4:5) | `1080×1350` | `4:5` | Top `84`, Bottom `84`, Left `68`, Right `68` | Tall portrait flyers optimized for WhatsApp church groups and mobile feeds |
+| `square` | స్క్వేర్ | Square (1:1) | `1080×1080` | `1:1` | Top `72`, Bottom `72`, Left `68`, Right `68` | Balanced square cards for WhatsApp forwards, Facebook posts, and bulletins |
+
+### Export Pipeline Details
+- **Image Encoders:** Lossless PNG (`image/png`) or adaptive WhatsApp-friendly JPEG (`image/jpeg`).
+- **Adaptive `< 1 MB` JPEG Compression:** `renderPosterArtifact()` automatically steps JPEG quality across `[0.82, 0.75, 0.68]` until `blob.size <= 1,048,576` bytes (`MAX_WHATSAPP_JPEG_BYTES`) to avoid blurry WhatsApp server re-compression on mobile networks.
+- **Pre-rendered Caching & 1-Tap Share:** Background offscreen rendering caches a `Blob`, `File`, and object URL keyed by deterministic FNV-1a config signature, enabling synchronous Web Share API (`navigator.share({ files })`) inside the click gesture on Android/iOS or instant Gallery file download fallback inside WhatsApp/Facebook in-app WebViews.
+- **Zero Forced Watermarks:** Posters contain zero forced brand watermarks; the optional bottom footer credit (`Created with Telugu Church Poster Studio`) can be toggled off freely and is disabled by default on `condolence-memorial`.
+
+---
+
+## 4. Visual Design System (5 Themes, 5 Styles, 12 Filters, 10 Borders, 9 Portrait Frames, 8 Offline Backdrops)
+
+Defined in `src/lib/poster/themes.ts`, `src/lib/poster/filters.ts`, and `src/lib/backgrounds/offlineBackdrops.ts`:
+
+- **5 Color Themes (`POSTER_THEME_LIST`):**
+  1. `royal-gold` — రాయల్ నేవీ & గోల్డ్ (`Royal Navy & Gold`)
+  2. `warm-sunrise` — సూర్యోదయ కాషాయ & క్రీమ్ (`Warm Sunrise Cream`, light palette)
+  3. `deep-maroon` — దీప్ మెరూన్ & స్వర్ణ (`Deep Maroon & Gold`)
+  4. `emerald-ivory` — పచ్చదనం & దంతపు వర్ణం (`Emerald & Ivory`)
+  5. `dignified-slate` — గౌరవనీయ స్లేట్ & వెండి (`Dignified Slate & Silver`, enforced for Condolence/Memorial)
+- **5 Poster Design Styles (`POSTER_DESIGN_STYLE_LIST`):**
+  1. `classic-sanctuary` — సంప్రదాయ మందిరం (`Classic Sanctuary`)
+  2. `modern-split-hero` — మోడర్న్ స్ప్లిట్ హీరో (`Modern Split Hero`)
+  3. `editorial-glass` — ఎడిటోరియల్ గ్లాస్ (`Editorial Glass`)
+  4. `minimal-bold-type` — మినిమల్ బోల్డ్ టైప్ (`Minimal Bold Type`)
+  5. `festive-ribbon` — పండుగ రిబ్బన్ శైలి (`Festive Celebration Ribbon`)
+- **12 Photo Filters (`POSTER_FILTER_LIST`) + 5 Time-of-Day Modes (`TIME_OF_DAY_OPTIONS`):**
+  - Filters: `auto-time` (Auto Time-Aware), `clean` (Clean Natural), `golden-hour` (Golden Hour), `festive-sparkle` (Festive Warm Sparkle), `royal-velvet` (Royal Velvet Deep), `crisp-hdr` (Crisp Daylight HDR), `cinema-vignette` (Cinema Vignette), `matte-editorial` (Matte Editorial), `midnight-indigo` (Midnight Indigo), `soft-glow` (Soft Dawn Glow), `vintage-sepia` (Vintage Film Sepia), `monochrome-grace` (Monochrome Grace).
+  - Time-of-Day Modes: `auto`, `dawn` (5 AM–9 AM), `daylight` (10 AM–3 PM), `sunset` (4 PM–6 PM), `night` (7 PM–4 AM).
+  - Adjustable `filterIntensity` (0–100), `backdropScrim`, and `backdropBlur`.
+- **10 Border Frames (`POSTER_BORDER_FRAME_LIST`):**
+  - `auto-optimal`, `double-gold`, `arch-sanctuary`, `minimal-modern`, `floating-glass`, `festive-floral`, `solemn-ribbon`, `christmas-star-rays` (Bethlehem 8-point star & rays), `easter-halo-arch` (Resurrection Dawn Halo), `royal-filigree`.
+- **9 Portrait Frames (`PORTRAIT_FRAME_LIST`):**
+  - `circle`, `arch`, `rounded`, `oval`, `octagon`, `polaroid`, `double-ring`, `starburst-crest`, `none`.
+- **8 Built-In Offline Scenic SVG Backdrops (`OFFLINE_SCENIC_BACKDROPS`):**
+  - `scenic-golden-dawn` (`Golden Sanctuary Dawn`), `scenic-starry-vigil` (`Starry Night Vigil`), `scenic-candle-bokeh` (`Warm Candlelight Bokeh`), `scenic-mountain-peace` (`Misty Mountain Dawn`), `scenic-stained-light` (`Cathedral Light Beams`), `scenic-festive-floral` (`Festive Gold & Ivory Petals`), `scenic-peaceful-sky` (`Peaceful Dove Sky`), `scenic-quiet-silver` (`Quiet Silver Mist`).
+  - Optional online search integrates open-licensed photos from **Wikimedia Commons** (Creative Commons / Public Domain) and **Lorem Picsum**.
+
+---
+
+## 5. Telugu Unicode Typography, Phonetic Transliteration & Voice Input Engine
+
+Defined in `src/lib/telugu/` and `src/lib/poster/textLayout.ts`:
+
+- **Canonical Unicode NFC Normalization:** `normalizeTeluguNFC()` and `normalizePosterText()` normalize every string to canonical Unicode NFC while preserving Zero-Width Joiner (`ZWJ`, `\u200D`) and Zero-Width Non-Joiner (`ZWNJ`, `\u200C`) and stripping stray invisible control characters (zero-width spaces, BOM, directional marks).
+- **Akshara-Safe Wrapping & Conjunct Protection:** `segmentGraphemes()` uses `Intl.Segmenter({ granularity: 'grapheme' })` paired with a defensive Telugu Virama (`\u0C4D`) merger (`mergeSplitTeluguConjuncts`), guaranteeing complex conjuncts (`క్ష`, `శ్రీ`, `త్ర`, `జ్ఞ`, `ప్ర`, `స్త్రీ`, `ర్క`, `ప్రార్థన`) are never split mid-syllable during canvas wrapping or line ellipsizing.
+- **Readability Minimums on 1080px Canvas:** `fitTextBlock()` enforces minimum canvas font sizes (`>= 68px` for main headlines, `>= 32px` for verses and details) and probes font faces with `TELUGU_FONT_PROBE_TEXT` (`ఆదివారం ఆరాధన క్ష శ్రీ త్ర జ్ఞ ప్ర స్త్రీ దైవజనులు`) via `document.fonts.load` prior to rendering.
+- **5 Self-Hosted SIL OFL 1.1 Telugu Fonts (7 WOFF2 files, zero Google Fonts CDN tracking):**
+  1. `Anek Telugu` (`AnekTelugu-Regular.woff2`, `AnekTelugu-Bold.woff2`) — Ek Type
+  2. `Noto Sans Telugu` (`NotoSansTelugu-Regular.woff2`, `NotoSansTelugu-Bold.woff2`) — Google Noto Project
+  3. `Ramabhadra` (`Ramabhadra-Regular.woff2`) — Andhra Pradesh Society for Knowledge Networks / Purushoth Kumar Guttula
+  4. `Mandali` (`Mandali-Regular.woff2`) — Silicon Andhra / Purushoth Kumar Guttula
+  5. `Peddana` (`Peddana-Regular.woff2`) — Andhra Pradesh Society for Knowledge Networks / Appaji Ambarisha Darbha
+- **4 Curated Font Pairs (`FONT_PAIR_LIST`):**
+  - `ramabhadra-anek` (Ramabhadra + Anek Telugu)
+  - `anek-noto` (Anek Telugu + Noto Sans)
+  - `ramabhadra-mandali` (Ramabhadra + Mandali)
+  - `peddana-anek` (Peddana + Anek Telugu)
+- **Phonetic Tenglish & Web Speech Voice Typing:**
+  - Deterministic greedy phonetic parser (`transliteratePhraseOffline`) plus **322 curated Christian & church dictionary entries** (`CURATED_CHURCH_DICTIONARY`, e.g., `aadivaram -> ఆదివారం`, `upavasa -> ఉపవాస`, `daivajanulu -> దైవజనులు`, `yohanu -> యోహాను`, `punarutthanam -> పునరుత్థానం`).
+  - Browser-native Web Speech API (`createVoiceSession`) supporting **`te-IN`** (Telugu dictation) and **`en-IN`** (Tenglish dictation with optional transliteration), applying 16 liturgical STT spacing/spelling polish rules (`TELUGU_STT_POLISH_RULES`) and caret-safe insertion (`insertTranscriptAtCaret`).
+  - 1-tap quick timing chips (`buildQuickTimingChips`) and honorific chips (`దైవజనులు`, `పాస్టర్`, `బ్రదర్`, `సిస్టర్`).
+
+---
+
+## 6. Offline 66-Book Bible, Concept-to-Poster & 12-Season Showcase Engine
+
+### 6.1 Offline 66-Book IRV Telugu + KJV Bible (`public/bible/` & `src/lib/bible/`)
+- **66 Canonical Books** (`39` Old Testament + `27` New Testament = `1,189` chapters total).
+- **Bilingual Editions:** **IRV Telugu (2019)** (CC BY-SA 4.0, Bridge Connectivity Solutions Pvt. Ltd.) and **English KJV** (Public Domain).
+- **Lazy-Loaded On-Device Storage:** Individual book JSONs (`public/bible/irv-te/01-GEN.json` .. `66-REV.json` and `public/bible/en-kjv/...`) cached via Service Worker (`CacheFirst`, up to 150 entries) and a bounded **16-entry LRU in-memory cache** (`bibleLoader.ts`).
+- **36 Curated Verses (`public/bible/curated-verses.json`):** 4 template-matched verses per template across all 9 templates.
+- **Trilingual Reference Parser:** Resolves Telugu script (`కీర్తన 23:1`, `1 కొరింథీయులకు 13:4`), English (`John 3:16`, `Numbers 6:24-26`), and phonetic Tenglish (`yohanu 3:16`, `aadikandamu 1:1-2`).
+
+### 6.2 Concept-to-Poster Engine (`src/lib/concepts/`)
+- **32 Christian Concept Intent Rules (`CONCEPT_INTENT_RULES`):** Covering memorials, birthdays, wedding anniversaries, house dedications, VBS, Good Friday, Easter, Christmas, Watchnight/New Year, all-night vigils, fasting prayer, youth revival, healing & deliverance, harvest thanksgiving, missions, Holy Spirit/Pentecost, intercession, family blessing, faith, peace, hope, joy, love, grace, wisdom, protection, women's fellowship, baptism, communion, repentance, good shepherd, and Sunday worship.
+- **12 Quick Presets (`CONCEPT_QUICK_PRESETS`)** and **97 Tenglish Concept Hint Mappings (`TENGLISH_CONCEPT_HINTS`)**.
+- **Optional Zero-Key Web API Enrichment + Instant Offline Fallback:** Calls MyMemory (translation) and Datamuse (semantic keyword expansion) when online, optionally enriches via the Worker GenAI endpoint, selects matching Wikimedia/Picsum/offline scenic backdrops and IRV verses, and generates ready **Variant A & Variant B** posters even offline.
+
+### 6.3 12-Season Daily Showcase & Free GenAI Cascade (`src/lib/showcase/dailyCalendar.ts` & `worker/`)
+- **12 Liturgical & Seasonal Windows (`SEASONAL_CALENDAR_SPECS`):**
+  1. `advent-carols` (Nov 27 – Dec 20)
+  2. `christmas-celebration` (Dec 21 – Dec 26)
+  3. `watchnight-newyear` (Dec 27 – Jan 7)
+  4. `republic-day-prayer` (Jan 20 – Jan 27)
+  5. `lent-fasting` (Easter −46 to −8 days via Gregorian computus)
+  6. `palm-good-friday` (Easter −7 to −1 days)
+  7. `easter-resurrection` (Easter +0 to +7 days)
+  8. `pentecost-spirit` (Easter +42 to +50 days, takes precedence over VBS overlap)
+  9. `vbs-summer` (May 1 – Jun 15)
+  10. `independence-prayer` (Aug 8 – Aug 16)
+  11. `harvest-thanksgiving` (Oct 15 – Nov 18)
+  12. `sunday-weekly` (Default weekly worship & fasting rotation)
+- **8 Deterministic Daily Showcase Cards** generated per date via FNV-1a day hashing across 6 sample Telugu church profiles.
+- **Cloudflare Worker `$0/month` Multi-Provider Free GenAI Cascade (`worker/genaiCascade.ts`):**
+  1. Google Gemini Free (`gemini-3.5-flash-lite` -> `gemini-3.8-flash` Interactions API, supports optional ephemeral per-request BYO key via `x-user-gemini-key` header)
+  2. Cloudflare Workers AI (`@cf/aisingapore/gemma-sea-lion-v4-27b-it`)
+  3. Groq Free (`openai/gpt-oss-20b`)
+  4. OpenRouter Free (`openrouter/free`)
+  5. Graceful automatic fallback to deterministic seasonal calendar (`deterministic-calendar`) when offline or unconfigured, cached in `DAILY_SHOWCASE_KV` (48-hour TTL).
+
+---
+
+## 7. A/B Comparison Studio, Brand Vault Privacy & Condolence Dignity
+
+- **A/B Comparison Studio (`src/lib/poster/variants.ts`):** `createOptimalABVariant()` produces a genuinely distinct Option B variant (alternating theme, design style, border frame, portrait frame, font pair, and filter while preserving all event text, Bible verse, logo, portrait, and background) for side-by-side comparison and 1-tap winner selection.
+- **Local-Only Brand Vault (`src/lib/storage/`):** Saves church name (Telugu & English), compressed church logo, pastor portrait, default address, timings, phone, preferred theme/font pair, and flyer drafts strictly inside the user's local browser `IndexedDB` with offline JSON backup export & restore. Zero server upload, zero user accounts.
+- **Condolence / Memorial Dignity Safeguards:** Selecting `condolence-memorial` enforces the `dignified-slate` theme, sets `showFooterCredit: false` by default, and guarantees `buildPosterWhatsAppCaption()` strips all studio URLs and promotional text (`Dignified Mode • Zero promo links`).
+
+---
+
+## 8. Citable Comparison: Telugu Church Poster Studio vs Generic Design Apps
+
+| Capability | Telugu Church Poster Studio | Generic Design Apps |
+|---|---|---|
+| **Telugu Conjuncts (`క్ష`, `శ్రీ`, `త్ర`, `జ్ఞ`, `ప్ర`, `స్త్రీ`)** | Native Unicode NFC (preserving ZWJ/ZWNJ) + `Intl.Segmenter` akshara-safe wrapping + 5 self-hosted SIL OFL 1.1 Telugu fonts | Often splits Telugu conjuncts or requires manual font uploads |
+| **66-Book IRV Telugu + KJV Bible** | Built-in offline 66-book IRV Telugu (CC BY-SA 4.0) + English KJV picker with 36 curated verses | Requires manual copy-paste from external Bible apps or websites |
+| **WhatsApp Safe Zones & Compression** | Exact `9:16` (`1080×1920`), `4:5` (`1080×1350`), and `1:1` (`1080×1080`) presets with Status UI safe zones & adaptive `<= 1 MB` JPEG | Generic canvas presets without WhatsApp Status overlay safe-zone guides |
+| **Condolence Dignity Mode** | Enforces `dignified-slate`, disables footer credit by default, and produces promo-free WhatsApp captions | Displays app watermarks, promotional links, or ads even on memorial cards |
+| **Watermarks & Ads** | 100% watermark-free exports • Zero ads • Zero paywalls | Free tiers add watermarks, pop-up ads, or lock templates behind paywalls |
+| **Offline PWA & Local Privacy** | Works offline after first load • Zero login • Brand Vault & drafts stay locally in IndexedDB | Requires account sign-in, live internet, and cloud uploads |
+| **Price** | ₹0 Forever (Free ministry tool) | Monthly paid Pro subscriptions |
+
+---
+
+## 9. Bilingual Questions & Answers (తెలుగు + English FAQ)
+
+### Q1: ఫోన్‌లో తెలుగు కీబోర్డ్ లేకపోయినా తెలుగులో పోస్టర్ తయారు చేయవచ్చా? / Can I type Telugu posters without installing a Telugu keyboard?
+**తెలుగు:** అవును. మీ సాధారణ ఇంగ్లీష్ కీబోర్డ్‌లో "aadivaram" అని టైప్ చేస్తే "ఆదివారం" వంటి ఫోనెటిక్ సూచనలు వస్తాయి, లేదా `te-IN` / `en-IN` వాయిస్ టైపింగ్ మైక్ మరియు 322 క్రైస్తవ పదాల నిఘంటువుతో సులభంగా టైప్ చేయవచ్చు.
+**English:** Yes. Type phonetically using English letters (for example `aadivaram` -> `ఆదివారం`) backed by 322 curated church dictionary terms, dictate via Web Speech voice typing (`te-IN` Telugu or `en-IN` Tenglish), or tap quick timing and honorific chips.
+
+### Q2: తెలుగు ఒత్తులు (క్ష, శ్రీ, ప్రార్థన) పోస్టర్‌లో విరిగిపోకుండా వస్తాయా? / Why do Telugu conjuncts stay crisp without breaking?
+**తెలుగు:** అన్ని పాఠ్యాలు Unicode NFC లో ఉంచబడి, `Intl.Segmenter` అక్షర విభజనతో 5 స్వంత SIL OFL 1.1 తెలుగు WOFF2 ఫాంట్ల ద్వారా (Ramabhadra, Anek Telugu, Noto Sans Telugu, Mandali, Peddana) HTML5 కాన్వాస్‌పై రెండర్ అవుతాయి.
+**English:** All text is normalized to Unicode NFC (preserving ZWJ/ZWNJ), wrapped at akshara boundaries using `Intl.Segmenter` plus a Virama conjunct guard, and drawn on Canvas using 5 self-hosted SIL OFL 1.1 Telugu fonts (`Anek Telugu`, `Noto Sans Telugu`, `Ramabhadra`, `Mandali`, `Peddana`).
+
+### Q3: 66 పుస్తకాల తెలుగు బైబిల్ ఇంటర్నెట్ లేకపోయినా పనిచేస్తుందా? / Does the 66-book IRV Telugu Bible work offline?
+**తెలుగు:** అవును. PWA క్యాషింగ్ ద్వారా ఆదికాండము నుండి ప్రకటన వరకు మొత్తం 66 IRV తెలుగు పుస్తకాలు (CC BY-SA 4.0), ఇంగ్లీష్ KJV పుస్తకాలు మరియు 36 క్యూరేటెడ్ వాక్యాలు మీ పరికరంలో ఆఫ్‌లైన్‌లోనూ లోడ్ అవుతాయి.
+**English:** Yes. Once cached by the PWA Service Worker, all 66 IRV Telugu books (CC BY-SA 4.0) and English KJV chapters load locally per book and are searchable in Telugu, English, or Tenglish (`yohanu 3:16`, `keerthana 23`).
+
+### Q4: ఈ పోస్టర్ స్టూడియో నిజంగా ఉచితమేనా? వాటర్‌మార్క్ లేదా ప్రకటనలు ఉంటాయా? / Is it truly ₹0 free forever with zero watermarks or ads?
+**తెలుగు:** 100% ఉచితం. PNG/JPEG పోస్టర్లపై ఎటువంటి బలవంతపు వాటర్‌మార్క్‌లు, ప్రకటనలు, పేవాల్‌లు లేదా విరాళాల లింకులు (FCRA-safe) ఉండవు.
+**English:** Yes—₹0 forever for churches and fellowships. Exports include zero forced watermarks, zero ad banners, zero paywalls, and zero donation/fundraising links (FCRA-safe).
+
+### Q5: మా చర్చి లోగో & పాస్టర్ ఫోటోలు సర్వర్‌లోకి అప్‌లోడ్ అవుతాయా? / Are my church logo, pastor photo, and drafts uploaded to any server?
+**తెలుగు:** లేదు. "నా సంఘం బ్రాండ్" వివరాలు, లోగో, ఫోటో మరియు సేవ్ చేసిన డ్రాఫ్ట్‌లు అన్నీ మీ ఫోన్/బ్రౌజర్ IndexedDB లోనే భద్రపరచబడతాయి; ఆఫ్‌లైన్ JSON బ్యాకప్ తీసుకోవచ్చు.
+**English:** Never. Your saved church brand, logo, pastor portrait, and poster drafts stay 100% locally inside your browser IndexedDB, with offline JSON backup export and restore.
+
+### Q6: సంతాప ప్రకటన పోస్టర్‌లో ప్రచార వాక్యాలు రాకుండా ఎలా నియంత్రించబడుతుంది? / How does the Memorial layout preserve dignity?
+**తెలుగు:** `ప్రభువు నందు నిద్రించిన...` టెంప్లేట్ ఎంచుకున్నప్పుడు గౌరవప్రదమైన `Dignified Slate` రంగు వర్తించబడుతుంది, ఫుటర్ క్రెడిట్ ఆటోమేటిక్‌గా ఆపివేయబడుతుంది మరియు వాట్సాప్ క్యాప్షన్‌లో ప్రచార లింకులు ఉండవు.
+**English:** Choosing `condolence-memorial` enforces the `Dignified Slate & Silver` theme, turns off the footer studio credit by default, and strips all studio URLs and promo wording from generated WhatsApp captions.
+
+### Q7: A/B పోస్టర్ పోలిక & ఆలోచన నుండి పోస్టర్ (Concept-to-Poster) ఎలా పనిచేస్తాయి? / How do A/B Comparison Studio and Concept-to-Poster work?
+**తెలుగు:** మీరు ఏదైనా కూడిక ఆలోచనను టైప్ చేసి లేదా మాట్లాడితే 32 నియమాలతో తగిన టెంప్లేట్, బైబిల్ వాక్యం, బ్యాక్‌గ్రౌండ్ & ఆప్షన్ A/B డిజైన్లు వెంటనే తయారవుతాయి; A/B స్టూడియోలో పక్కపక్కనే పోల్చి ఉత్తమమైనదాన్ని ఎంచుకోవచ్చు.
+**English:** Type or speak any church concept (from 12 quick presets or custom text) to match across 32 Christian concept rules, fetch relevant IRV Scripture and scenic backdrops, and generate both Option A and Option B variants ready for side-by-side comparison.
+
+---
+
+## 10. Licensing, Attribution & Compliance
+
+- **IRV Telugu Bible (2019):** Provided by Bridge Connectivity Solutions Pvt. Ltd. under **CC BY-SA 4.0**.
+- **English KJV Bible:** **Public Domain**.
+- **Self-Hosted Telugu Fonts:** **SIL Open Font License 1.1 (OFL-1.1)** — `Anek Telugu`, `Noto Sans Telugu`, `Ramabhadra`, `Mandali`, `Peddana` (see `/fonts/LICENSES.txt`).
+- **Background Sources:** 8 built-in offline CC0 SVG scenic backdrops plus optional online search via Wikimedia Commons (Creative Commons / Public Domain) and Lorem Picsum.
+- **Zero Financial / FCRA Solicitations:** Non-commercial ₹0 ministry utility containing zero donations, zero subscriptions, zero ads, and zero forced tracking.

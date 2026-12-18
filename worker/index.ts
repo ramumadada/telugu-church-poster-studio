@@ -49,6 +49,7 @@ function jsonResponse(
     status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
+      'X-Robots-Tag': 'noindex, nofollow',
       ...CORS_HEADERS,
       ...extraHeaders,
     },

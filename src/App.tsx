@@ -13,12 +13,17 @@ import {
   GenAiSettingsModal,
   PosterPreviewCard,
   StructuredFieldsEditor,
+  StudioAeoGrowthSection,
   TemplatePicker,
   WebViewBanner,
 } from './components';
 import { useBilingualUi, useBrandVault, usePosterExport } from './hooks';
 import type { ConceptApiSource, ConceptGenerationResult } from './lib/concepts';
-import { createDefaultPosterConfig, createOptimalABVariant } from './lib/poster';
+import {
+  TEMPLATE_LIST,
+  createDefaultPosterConfig,
+  createOptimalABVariant,
+} from './lib/poster';
 import { applyShowcaseCardToStudio, buildDailyShowcasePack, fetchDailyShowcase } from './lib/showcase';
 import { sharePosterArtifact, triggerFileDownload } from './lib/share';
 import { applyBrandToPosterConfig } from './lib/storage';
@@ -41,6 +46,15 @@ interface ABStudioState {
   variantB: PosterConfig;
   activeVariant: ABVariantId;
   compareView: ABCompareViewMode;
+}
+
+function resolveInitialTemplateFromUrl(): TemplateId {
+  if (typeof window === 'undefined') return 'sunday-worship';
+  const raw = new URLSearchParams(window.location.search).get('template')?.trim();
+  if (raw && TEMPLATE_LIST.some((tpl) => tpl.id === raw)) {
+    return raw as TemplateId;
+  }
+  return 'sunday-worship';
 }
 
 function syncSharedFields(
@@ -70,7 +84,7 @@ export function App() {
   } = useBrandVault();
 
   const [abState, setAbState] = useState<ABStudioState>(() => {
-    const initialA = createDefaultPosterConfig('sunday-worship', null);
+    const initialA = createDefaultPosterConfig(resolveInitialTemplateFromUrl(), null);
     return {
       variantA: initialA,
       variantB: createOptimalABVariant(initialA),
@@ -797,6 +811,12 @@ export function App() {
             />
           </div>
         </div>
+
+        <StudioAeoGrowthSection
+          uiLang={uiLang}
+          t={t}
+          activeConfig={activeConfig}
+        />
       </main>
 
       {/* Mobile Sticky Bottom 1-Tap Thumb Dock (WhatsApp Quick Send, Save, Preview) */}
