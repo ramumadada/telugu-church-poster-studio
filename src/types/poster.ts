@@ -154,7 +154,7 @@ export interface DailyShowcasePack {
   cards: DailyShowcaseCard[];
 }
 
-export type UiLanguage = 'bilingual' | 'te' | 'en';
+export type UiLanguage = 'te' | 'en';
 
 export interface ChurchBrandProfile {
   id: string;

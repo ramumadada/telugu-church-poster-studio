@@ -16,6 +16,12 @@ export type SharePosterStatus =
 export interface SharePosterResult {
   status: SharePosterStatus;
   message: string;
+  captionAttached?: boolean;
+  captionCopied?: boolean;
+}
+
+export interface SharePosterOptions {
+  caption?: string;
 }
 
 function detectHostWebViewApp(userAgent: string): string | null {
@@ -134,25 +140,62 @@ function isAbortError(error: unknown): boolean {
   );
 }
 
+function startCaptionClipboardWrite(caption: string): Promise<boolean> {
+  if (
+    typeof navigator !== 'undefined' &&
+    navigator.clipboard &&
+    typeof navigator.clipboard.writeText === 'function'
+  ) {
+    try {
+      return navigator.clipboard
+        .writeText(caption)
+        .then(() => true)
+        .catch(() => false);
+    } catch {
+      return Promise.resolve(false);
+    }
+  }
+  return Promise.resolve(false);
+}
+
 /**
  * Shares a pre-rendered ExportArtifact immediately via Web Share Level 2 so Chromium's
- * user-activation window never expires. Falls back to file download on in-app WebViews
- * or unsupported browsers; treats AbortError cleanly as a user cancellation.
+ * user-activation window never expires. When `options.caption` is provided, clipboard
+ * copy starts concurrently before `navigator.share` (never awaited before share).
+ * Falls back to file download on in-app WebViews or unsupported browsers; treats
+ * AbortError cleanly as a user cancellation.
  */
 export async function sharePosterArtifact(
   artifact: ExportArtifact,
   shareTitle: string,
+  options?: SharePosterOptions,
 ): Promise<SharePosterResult> {
   const filename =
     artifact.file?.name ||
     `church-poster.${artifact.mimeType === 'image/png' ? 'png' : 'jpg'}`;
+  const caption = options?.caption?.trim() ?? '';
+  const hasCaption = caption.length > 0;
+  const clipboardPromise = hasCaption
+    ? startCaptionClipboardWrite(caption)
+    : null;
   const webView = detectInAppWebView();
 
   if (webView.isInAppWebView) {
     triggerFileDownload(artifact.blob, filename);
+    if (!hasCaption) {
+      return {
+        status: 'downloaded-webview',
+        message: `Poster downloaded. ${webView.hostApp ?? 'This in-app browser'} does not support 1-tap sharing — open in Chrome for 1-Tap Share.`,
+      };
+    }
+    const captionCopied = clipboardPromise ? await clipboardPromise : false;
     return {
       status: 'downloaded-webview',
-      message: `Poster downloaded. ${webView.hostApp ?? 'This in-app browser'} does not support 1-tap sharing — open in Chrome for 1-Tap Share.`,
+      message: captionCopied
+        ? `Poster downloaded and caption copied. ${webView.hostApp ?? 'This in-app browser'} does not support 1-tap sharing — open in Chrome or paste the caption in WhatsApp.`
+        : `Poster downloaded. ${webView.hostApp ?? 'This in-app browser'} does not support 1-tap sharing — open in Chrome for 1-Tap Share.`,
+      captionAttached: false,
+      captionCopied,
     };
   }
 
@@ -162,36 +205,90 @@ export async function sharePosterArtifact(
     !canSharePosterFiles(artifact.file)
   ) {
     triggerFileDownload(artifact.blob, filename);
+    if (!hasCaption) {
+      return {
+        status: 'downloaded-unsupported',
+        message: webView.isFirefox
+          ? 'Poster downloaded. Direct file sharing is limited in Firefox — open in Chrome or attach from Gallery in WhatsApp.'
+          : 'Poster downloaded to your device. Attach it from your Gallery in WhatsApp.',
+      };
+    }
+    const captionCopied = clipboardPromise ? await clipboardPromise : false;
+    const baseMessage = webView.isFirefox
+      ? 'Poster downloaded. Direct file sharing is limited in Firefox — open in Chrome or attach from Gallery in WhatsApp.'
+      : 'Poster downloaded to your device. Attach it from your Gallery in WhatsApp.';
     return {
       status: 'downloaded-unsupported',
-      message: webView.isFirefox
-        ? 'Poster downloaded. Direct file sharing is limited in Firefox — open in Chrome or attach from Gallery in WhatsApp.'
-        : 'Poster downloaded to your device. Attach it from your Gallery in WhatsApp.',
+      message: captionCopied
+        ? `${baseMessage} Caption copied to clipboard.`
+        : baseMessage,
+      captionAttached: false,
+      captionCopied,
     };
   }
 
   try {
-    await navigator.share({
-      files: [artifact.file],
-      title: shareTitle,
-    });
+    const shareData: ShareData = hasCaption
+      ? {
+          files: [artifact.file],
+          title: shareTitle,
+          text: caption,
+        }
+      : {
+          files: [artifact.file],
+          title: shareTitle,
+        };
+    await navigator.share(shareData);
+    if (!hasCaption) {
+      return {
+        status: 'shared',
+        message: 'Poster shared successfully.',
+      };
+    }
+    const captionCopied = clipboardPromise ? await clipboardPromise : false;
     return {
       status: 'shared',
-      message: 'Poster shared successfully.',
+      message: captionCopied
+        ? 'Poster shared with caption attached and copied to clipboard (paste if WhatsApp omits text alongside the image).'
+        : 'Poster shared with caption attached.',
+      captionAttached: true,
+      captionCopied,
     };
   } catch (error: unknown) {
     if (isAbortError(error)) {
+      if (!hasCaption) {
+        return {
+          status: 'cancelled',
+          message: 'Share cancelled.',
+        };
+      }
+      const captionCopied = clipboardPromise ? await clipboardPromise : false;
       return {
         status: 'cancelled',
-        message: 'Share cancelled.',
+        message: captionCopied
+          ? 'Share cancelled. Caption copied to clipboard.'
+          : 'Share cancelled.',
+        captionAttached: false,
+        captionCopied,
       };
     }
 
     triggerFileDownload(artifact.blob, filename);
+    if (!hasCaption) {
+      return {
+        status: 'downloaded-unsupported',
+        message:
+          'Direct share was unavailable, so the poster image was downloaded instead.',
+      };
+    }
+    const captionCopied = clipboardPromise ? await clipboardPromise : false;
     return {
       status: 'downloaded-unsupported',
-      message:
-        'Direct share was unavailable, so the poster image was downloaded instead.',
+      message: captionCopied
+        ? 'Direct share was unavailable, so the poster image was downloaded and the caption was copied to clipboard.'
+        : 'Direct share was unavailable, so the poster image was downloaded instead.',
+      captionAttached: false,
+      captionCopied,
     };
   }
 }

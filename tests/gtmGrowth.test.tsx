@@ -189,14 +189,9 @@ describe('GTM Growth, OpenGraph Asset & Bilingual AEO Section', () => {
     expect(enInvite).toContain('66-Book');
     expect(enInvite).toContain(CANONICAL_STUDIO_URL);
 
-    const biInvite = buildPastorInviteText('bilingual', CANONICAL_STUDIO_URL);
-    expect(biInvite).toContain('10 సెకన్లలో');
-    expect(biInvite).toContain('Zero Watermarks');
-    expect(biInvite).not.toMatch(/\b\d{1,3},\d{3}\+/); // Zero fake user stats
-
-    const waUrl = buildWhatsAppInviteUrl(biInvite);
+    const waUrl = buildWhatsAppInviteUrl(enInvite);
     expect(waUrl.startsWith('https://wa.me/?text=')).toBe(true);
-    expect(decodeURIComponent(waUrl.replace('https://wa.me/?text=', ''))).toBe(biInvite);
+    expect(decodeURIComponent(waUrl.replace('https://wa.me/?text=', ''))).toBe(enInvite);
   });
 
   it('builds structured WhatsApp captions omitting empty lines and enforcing dignity on Condolence/Memorial', () => {
@@ -206,7 +201,7 @@ describe('GTM Growth, OpenGraph Asset & Bilingual AEO Section', () => {
     sundayConfig.fields.customNote = '';
     sundayConfig.fields.contactPhone = '';
 
-    const sundayCaption = buildPosterWhatsAppCaption(sundayConfig, 'bilingual');
+    const sundayCaption = buildPosterWhatsAppCaption(sundayConfig, 'te');
     expect(sundayCaption).toContain('ఆదివారం ఆరాధన');
     expect(sundayCaption).toContain('కృపా ప్రార్థనా మందిరం');
     expect(sundayCaption).toContain('కీర్తనలు 122:1');
@@ -215,11 +210,12 @@ describe('GTM Growth, OpenGraph Asset & Bilingual AEO Section', () => {
     // Dignity Rule: condolence caption must never include promotional links or studio footer
     const memorialConfig = createDefaultPosterConfig('condolence-memorial', null);
     memorialConfig.showFooterCredit = true;
-    const memorialCaption = buildPosterWhatsAppCaption(memorialConfig, 'bilingual');
+    const memorialCaption = buildPosterWhatsAppCaption(memorialConfig, 'te');
     expect(memorialCaption).toContain('ప్రభువు నందు నిద్రించిన');
     expect(memorialCaption).toContain('శ్రీమతి ఎం. గ్రేస్ రత్నం గారు');
     expect(memorialCaption).toContain('ప్రకటన 14:13');
     expect(memorialCaption.toLowerCase()).not.toContain('workers.dev');
+    expect(memorialCaption.toLowerCase()).not.toContain('dpdns.org');
     expect(memorialCaption.toLowerCase()).not.toContain('poster studio');
     expect(memorialCaption.toLowerCase()).not.toContain('free');
   });
@@ -236,13 +232,10 @@ describe('GTM Growth, OpenGraph Asset & Bilingual AEO Section', () => {
     });
     render(<App />);
 
-    await waitFor(() => {
-      expect(screen.getByText(/Ready for WhatsApp/i)).toBeInTheDocument();
-    });
-
-    // Unique landmark/switch contracts remain intact
-    expect(screen.getAllByRole('switch')).toHaveLength(1);
-    expect(screen.getAllByRole('complementary')).toHaveLength(1);
+    // Home page lands cleanly with Open Poster Studio CTA and no editor switch/aside clutter
+    expect(screen.getByRole('button', { name: /Open Poster Studio/i })).toBeInTheDocument();
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
 
     const growthSection = document.getElementById('studio-guide-and-community') as HTMLElement;
     expect(growthSection).toBeTruthy();
@@ -278,18 +271,15 @@ describe('GTM Growth, OpenGraph Asset & Bilingual AEO Section', () => {
     expect(within(growthSection).getByText(/Intl\.Segmenter/i)).toBeInTheDocument();
     expect(
       within(growthSection).getByText(
-        /How do A\/B Comparison Studio and Concept-to-Poster work\?/i,
+        /How do A\/B Comparison Studio and Quick Ideas work\?/i,
       ),
     ).toBeInTheDocument();
 
-    // Pre-share: PosterPreviewCard has zero Copy WhatsApp Caption pill (0px height added)
-    const previewAside = screen.getByRole('complementary');
+    // Only Telugu | EN switcher exists (no 3rd bilingual button)
     expect(
-      within(previewAside).queryByRole('button', { name: /Copy WhatsApp Caption/i }),
+      screen.queryByRole('button', { name: 'Bilingual Telugu and English UI' }),
     ).not.toBeInTheDocument();
 
-    // Bilingual UI toggle updates StudioAeoGrowthSection dynamically
-    await user.click(screen.getByRole('button', { name: 'English Only UI' }));
     expect(
       within(growthSection).getByRole('heading', {
         name: 'What is Telugu Church Poster Studio?',
@@ -303,33 +293,26 @@ describe('GTM Growth, OpenGraph Asset & Bilingual AEO Section', () => {
       }),
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Bilingual Telugu and English UI' }));
-
-    // Copy Studio Invite button copies pastor invite text
+    // Copy Studio Invite button copies Telugu pastor invite text
     await user.click(
-      within(growthSection).getByRole('button', { name: /Copy Studio Invite/i }),
+      within(growthSection).getByRole('button', { name: /స్టూడియో ఆహ్వానం కాపీ/i }),
     );
     await waitFor(() => {
       expect(clipboardWriteMock).toHaveBeenCalledTimes(1);
     });
     expect(clipboardWriteMock.mock.calls[0][0]).toContain('10 సెకన్లలో');
-    expect(
-      within(growthSection).getByText(/Studio invite copied to clipboard!/i),
-    ).toBeInTheDocument();
 
-    // Copy WhatsApp Caption button in growth section copies event caption
+    // Copy WhatsApp Caption button copies Telugu event caption
     await user.click(
-      within(growthSection).getByRole('button', { name: /Copy WhatsApp Caption/i }),
+      within(growthSection).getByRole('button', { name: /వాట్సాప్ క్యాప్షన్ కాపీ/i }),
     );
     await waitFor(() => {
       expect(clipboardWriteMock).toHaveBeenCalledTimes(2);
     });
     expect(clipboardWriteMock.mock.calls[1][0]).toContain('ఆదివారం ఆరాధన');
-    expect(
-      within(growthSection).getByText(/WhatsApp caption copied to clipboard!/i),
-    ).toBeInTheDocument();
 
-    // Invite Fellow Pastors button falls back to wa.me anchor click when navigator.share is absent
+    // Switch back to EN and test Invite Fellow Pastors fallback + Web Share
+    await user.click(screen.getByRole('button', { name: 'English Only UI' }));
     await user.click(
       within(growthSection).getByRole('button', {
         name: /Invite Fellow Pastors on WhatsApp/i,
@@ -337,7 +320,6 @@ describe('GTM Growth, OpenGraph Asset & Bilingual AEO Section', () => {
     );
     expect(anchorClickSpy).toHaveBeenCalled();
 
-    // When navigator.share IS available, Invite Fellow Pastors uses Web Share API
     const shareSpy = vi.fn(async () => undefined);
     Object.defineProperty(window.navigator, 'share', {
       value: shareSpy,
@@ -351,25 +333,9 @@ describe('GTM Growth, OpenGraph Asset & Bilingual AEO Section', () => {
     );
     expect(shareSpy).toHaveBeenCalledWith(
       expect.objectContaining({
-        text: expect.stringContaining('10 సెకన్లలో'),
+        text: expect.stringContaining('10 seconds'),
       }),
     );
-
-    // Post-download in PosterPreviewCard reveals compact Copy WhatsApp Caption pill inside shareFeedback
-    await user.click(
-      within(previewAside).getByRole('button', { name: /Download Image/i }),
-    );
-    const previewCaptionBtn = await within(previewAside).findByRole('button', {
-      name: /Copy WhatsApp Caption/i,
-    });
-    await user.click(previewCaptionBtn);
-    expect(within(previewAside).getByText(/WhatsApp caption copied!/i)).toBeInTheDocument();
-
-    // Switching to Condolence / Memorial displays Dignified Mode badge and promo-free caption
-    await user.click(screen.getByRole('button', { name: /Condolence \/ Memorial/i }));
-    expect(
-      within(growthSection).getByText(/Dignified Mode • Zero promo links/i),
-    ).toBeInTheDocument();
   });
 
   it('deep-links initial template via ?template= URL query and falls back cleanly on unknown template IDs', () => {
@@ -377,20 +343,21 @@ describe('GTM Growth, OpenGraph Asset & Bilingual AEO Section', () => {
       window.history.replaceState(null, '', '/?template=fasting-prayer');
       render(<App />);
 
-      const fastingBtn = screen.getByRole('button', { name: /Friday Fasting Prayer/i });
-      expect(fastingBtn).toHaveAttribute('aria-pressed', 'true');
-      expect(fastingBtn).toHaveTextContent('ఉపవాస ప్రార్థన');
-      expect((screen.getByLabelText(/Prayer Title/i) as HTMLInputElement).value).toBe(
-        'ఉపవాస ప్రార్థన',
-      );
+      const fastingInput = screen.getByLabelText(/Prayer Title/i) as HTMLInputElement;
+      expect(fastingInput.value).toBe('ఉపవాస ప్రార్థన');
       cleanup();
 
       window.history.replaceState(null, '', '/?template=unknown-layout');
       render(<App />);
 
-      const sundayBtn = screen.getByRole('button', { name: /Sunday Worship/i });
-      expect(sundayBtn).toHaveAttribute('aria-pressed', 'true');
-      expect(sundayBtn).toHaveTextContent('ఆదివారం ఆరాధన');
+      expect(screen.getByRole('button', { name: /Open Poster Studio/i })).toBeInTheDocument();
+      cleanup();
+
+      window.history.replaceState(null, '', '/?template=unknown-layout#studio');
+      render(<App />);
+      expect((screen.getByLabelText(/Service Title/i) as HTMLInputElement).value).toBe(
+        'ఆదివారం ఆరాధన',
+      );
     } finally {
       window.history.replaceState(null, '', '/');
     }

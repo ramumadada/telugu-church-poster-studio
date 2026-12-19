@@ -3,7 +3,6 @@ import {
   CalendarHeart,
   ChevronDown,
   ChevronUp,
-  Cpu,
   Loader2,
   Sparkles,
   Wand2,
@@ -17,7 +16,6 @@ import { SEASONAL_CALENDAR_SPECS } from '../lib/showcase';
 import type {
   DailyShowcaseCard,
   DailyShowcasePack,
-  GenAiProviderId,
   PosterConfig,
   SeasonalEventId,
   UiLanguage,
@@ -29,7 +27,7 @@ export interface DailyEventShowcaseProps {
   seasonOverride: SeasonalEventId | '';
   onChangeSeason: (season: SeasonalEventId | '') => void;
   onSelectShowcaseCard: (card: DailyShowcaseCard, preserveBrand: boolean) => void;
-  onOpenGenAiSettings: () => void;
+  onOpenGenAiSettings?: () => void;
   uiLang: UiLanguage;
   t: (te: string, en: string) => string;
 }
@@ -63,25 +61,6 @@ const SEASON_PREVIEW_ORDER: SeasonalEventId[] = [
   'harvest-thanksgiving',
   'sunday-weekly',
 ];
-
-function formatProviderBadge(
-  provider: GenAiProviderId,
-  t: (te: string, en: string) => string,
-): string {
-  switch (provider) {
-    case 'gemini-free':
-      return 'Gemini Free';
-    case 'cloudflare-workers-ai':
-      return 'Workers AI';
-    case 'groq-free':
-      return 'Groq';
-    case 'openrouter-free':
-      return 'OpenRouter';
-    case 'deterministic-calendar':
-    default:
-      return t('క్యాలెండర్ ఆటో', 'Calendar Auto');
-  }
-}
 
 function ShowcaseMiniCanvas({
   config,
@@ -149,7 +128,7 @@ function ShowcaseMiniCanvas({
   return (
     <div
       ref={containerRef}
-      className="flex h-36 w-full items-center justify-center rounded-xl bg-stone-900/95 p-1.5 sm:h-40 sm:p-2"
+      className="flex h-36 w-full items-center justify-center rounded-xl bg-stone-900/95 p-1.5 sm:h-40 sm:p-2 dark:bg-slate-950"
     >
       <div className={`h-full max-w-full overflow-hidden rounded-lg bg-[#102447] shadow-md ${aspectClass}`}>
         <canvas
@@ -168,7 +147,6 @@ export function DailyEventShowcase({
   seasonOverride,
   onChangeSeason,
   onSelectShowcaseCard,
-  onOpenGenAiSettings,
   uiLang,
   t,
 }: DailyEventShowcaseProps) {
@@ -179,35 +157,30 @@ export function DailyEventShowcase({
   const filteredCards = useMemo(() => {
     if (!pack) return [];
     if (activeCategory === 'all') return pack.cards;
-    const matches = pack.cards.filter((card) => card.category === activeCategory);
-    return matches;
+    return pack.cards.filter((card) => card.category === activeCategory);
   }, [pack, activeCategory]);
-
-  const activeProviderLabel = pack
-    ? formatProviderBadge(pack.generatedBy, t)
-    : t('క్యాలెండర్ ఆటో', 'Calendar Auto');
 
   return (
     <section
       aria-labelledby="daily-showcase-heading"
-      className="rounded-2xl border border-amber-300/90 bg-white p-4 shadow-xs sm:p-5"
+      className="rounded-2xl border border-amber-300/90 bg-white p-4 shadow-xs sm:p-5 dark:border-amber-500/40 dark:bg-slate-900"
     >
       {/* Top Seasonal Header Bar */}
-      <div className="flex flex-col gap-3 border-b border-stone-100 pb-3 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-stone-100 pb-3 sm:flex-row sm:items-start sm:justify-between dark:border-slate-800">
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-950">
-              <CalendarHeart className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-950 dark:bg-amber-950/60 dark:text-amber-200 dark:ring-1 dark:ring-amber-500/40">
+              <CalendarHeart className="h-3.5 w-3.5 text-amber-700 dark:text-amber-300" aria-hidden="true" />
               <span>{t('నేటి సీజనల్ షోకేస్', 'Daily Seasonal Showcase')}</span>
             </span>
 
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-900 ring-1 ring-emerald-200">
-              <Sparkles className="h-3 w-3 text-emerald-700" aria-hidden="true" />
-              <span>{activeProviderLabel}</span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-900 ring-1 ring-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-200 dark:ring-emerald-500/40">
+              <Sparkles className="h-3 w-3 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
+              <span>{t('రోజువారీ డిజైన్లు', 'Updated Daily')}</span>
             </span>
 
             {pack && (
-              <span className="text-[11px] font-medium text-stone-500">
+              <span className="text-[11px] font-medium text-stone-500 dark:text-slate-400">
                 {pack.dateIso}
               </span>
             )}
@@ -215,29 +188,23 @@ export function DailyEventShowcase({
 
           <h2
             id="daily-showcase-heading"
-            className="font-telugu-ui text-base font-bold text-[#102447] sm:text-lg"
+            className="font-telugu-ui text-base font-bold text-[#102447] sm:text-lg dark:text-amber-200"
           >
             {pack
               ? uiLang === 'en'
                 ? pack.seasonNameEn
-                : uiLang === 'te'
-                  ? pack.seasonNameTe
-                  : `${pack.seasonNameTe} • ${pack.seasonNameEn}`
+                : pack.seasonNameTe
               : t('నేటి ప్రత్యేక ఆరాధన ప్రివ్యూలు లోడ్ అవుతున్నాయి...', 'Loading daily seasonal previews...')}
           </h2>
 
           {pack && (
-            <p className="font-telugu-ui text-xs text-stone-600">
-              {uiLang === 'en'
-                ? pack.seasonBannerEn
-                : uiLang === 'te'
-                  ? pack.seasonBannerTe
-                  : `${pack.seasonBannerTe} • ${pack.seasonBannerEn}`}
+            <p className="font-telugu-ui text-xs text-stone-600 dark:text-slate-300">
+              {uiLang === 'en' ? pack.seasonBannerEn : pack.seasonBannerTe}
             </p>
           )}
         </div>
 
-        {/* Controls: Season Preview selector + Free GenAI / Worker + Collapse */}
+        {/* Controls: Season Preview selector + Collapse */}
         <div className="flex flex-wrap items-center gap-2">
           <label className="sr-only" htmlFor="showcase-season-select">
             {t('సీజన్ ప్రివ్యూ', 'Season Preview')}
@@ -249,7 +216,7 @@ export function DailyEventShowcase({
             onChange={(e) =>
               onChangeSeason((e.target.value || '') as SeasonalEventId | '')
             }
-            className="font-telugu-ui min-h-[44px] rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-xs font-semibold text-stone-800 focus:border-[#102447] focus:outline-2 focus:outline-[#102447]/20"
+            className="font-telugu-ui min-h-[44px] rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-xs font-semibold text-stone-800 focus:border-[#102447] focus:outline-2 focus:outline-[#102447]/20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-amber-400 dark:focus:outline-amber-400/25"
           >
             <option value="">
               {t('ఆటో (ఈ రోజు సీజన్)', 'Auto Today')}
@@ -259,11 +226,7 @@ export function DailyEventShowcase({
               if (!meta) return null;
               return (
                 <option key={seasonId} value={seasonId}>
-                  {uiLang === 'en'
-                    ? meta.nameEn
-                    : uiLang === 'te'
-                      ? meta.nameTe
-                      : `${meta.nameTe} (${meta.nameEn})`}
+                  {uiLang === 'en' ? meta.nameEn : meta.nameTe}
                 </option>
               );
             })}
@@ -271,18 +234,9 @@ export function DailyEventShowcase({
 
           <button
             type="button"
-            onClick={onOpenGenAiSettings}
-            className="font-telugu-ui inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-950 transition hover:bg-amber-100"
-          >
-            <Cpu className="h-4 w-4 text-amber-700" aria-hidden="true" />
-            <span>{t('ఉచిత GenAI / Worker', 'Free GenAI / Worker')}</span>
-          </button>
-
-          <button
-            type="button"
             aria-expanded={isExpanded}
             onClick={() => setIsExpanded((prev) => !prev)}
-            className="font-telugu-ui inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50"
+            className="font-telugu-ui inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-700 transition hover:bg-stone-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             {isExpanded ? (
               <>
@@ -318,23 +272,22 @@ export function DailyEventShowcase({
                     onClick={() => setActiveCategory(cat.id)}
                     className={`font-telugu-ui min-h-[44px] rounded-xl border px-3 py-1 text-xs font-semibold transition ${
                       active
-                        ? 'border-[#102447] bg-[#102447] text-white'
-                        : 'border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100'
+                        ? 'border-[#102447] bg-[#102447] text-white dark:border-amber-400 dark:bg-[#1e3a6e] dark:text-white'
+                        : 'border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-800'
                     }`}
                   >
                     {uiLang === 'en' ? cat.en : cat.te}
-                    {uiLang === 'bilingual' ? ` (${cat.en})` : ''}
                   </button>
                 );
               })}
             </div>
 
-            <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-800">
+            <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-800 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200">
               <input
                 type="checkbox"
                 checked={preserveBrand}
                 onChange={(e) => setPreserveBrand(e.target.checked)}
-                className="h-4 w-4 rounded border-stone-300 accent-[#102447]"
+                className="h-4 w-4 rounded border-stone-300 accent-[#102447] dark:border-slate-600 dark:accent-amber-400"
               />
               <span className="font-telugu-ui">
                 {t('నా సంఘం బ్రాండ్ ఆటో-వర్తింపజేయి', 'Auto-apply My Church Brand')}
@@ -343,8 +296,8 @@ export function DailyEventShowcase({
           </div>
 
           {isLoading && (
-            <div className="flex items-center gap-2 py-4 text-xs font-medium text-stone-600">
-              <Loader2 className="h-4 w-4 animate-spin text-[#102447]" aria-hidden="true" />
+            <div className="flex items-center gap-2 py-4 text-xs font-medium text-stone-600 dark:text-slate-300">
+              <Loader2 className="h-4 w-4 animate-spin text-[#102447] dark:text-amber-300" aria-hidden="true" />
               <span className="font-telugu-ui">
                 {t('రోజువారీ ప్రివ్యూలు రీఫ్రెష్ అవుతున్నాయి...', 'Refreshing seasonal previews...')}
               </span>
@@ -352,9 +305,9 @@ export function DailyEventShowcase({
           )}
 
           {!isLoading && filteredCards.length === 0 && (
-            <div className="rounded-xl border border-dashed border-stone-300 bg-stone-50 p-4 text-center text-xs text-stone-600">
+            <div className="rounded-xl border border-dashed border-stone-300 bg-stone-50 p-4 text-center text-xs text-stone-600 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-300">
               {t(
-                'ఈ వర్గంలో ప్రస్తుతం కార్డులు లేవు. "అన్నీ (All)" నొక్కి అన్ని పోస్టర్లను చూడండి.',
+                'ఈ వర్గంలో ప్రస్తుతం కార్డులు లేవు. "అన్నీ" నొక్కి అన్ని పోస్టర్లను చూడండి.',
                 'No showcase previews in this category right now. Select "All" to view all seasonal cards.',
               )}
             </div>
@@ -371,7 +324,7 @@ export function DailyEventShowcase({
                 return (
                   <article
                     key={card.id}
-                    className="flex w-[228px] shrink-0 snap-start flex-col justify-between gap-2 rounded-2xl border border-stone-200 bg-stone-50/70 p-2.5 transition hover:border-amber-400 hover:bg-white sm:w-auto sm:p-3"
+                    className="flex w-[228px] shrink-0 snap-start flex-col justify-between gap-2 rounded-2xl border border-stone-200 bg-stone-50/70 p-2.5 transition hover:border-amber-400 hover:bg-white sm:w-auto sm:p-3 dark:border-slate-700 dark:bg-slate-800/60 dark:hover:border-amber-400 dark:hover:bg-slate-800"
                   >
                     <div className="space-y-2">
                       <ShowcaseMiniCanvas
@@ -385,10 +338,10 @@ export function DailyEventShowcase({
                       />
 
                       <div className="flex flex-wrap items-center gap-1">
-                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-950">
+                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-950 dark:bg-amber-950/60 dark:text-amber-200 dark:ring-1 dark:ring-amber-500/40">
                           {uiLang === 'en' ? card.badgeEn : card.badgeTe}
                         </span>
-                        <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-stone-700 ring-1 ring-stone-200">
+                        <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-stone-700 ring-1 ring-stone-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-600">
                           {uiLang === 'en'
                             ? card.designStyleLabelEn
                             : card.designStyleLabelTe}
@@ -396,28 +349,23 @@ export function DailyEventShowcase({
                       </div>
 
                       <div>
-                        <h3 className="font-telugu-ui line-clamp-1 text-sm font-bold text-stone-900">
+                        <h3 className="font-telugu-ui line-clamp-1 text-sm font-bold text-stone-900 dark:text-slate-100">
                           {uiLang === 'en' ? card.titleEn : card.titleTe}
                         </h3>
-                        {uiLang === 'bilingual' && (
-                          <p className="line-clamp-1 text-xs font-medium text-stone-600">
-                            {card.titleEn}
-                          </p>
-                        )}
-                        <p className="font-telugu-ui mt-0.5 line-clamp-1 text-[11px] text-stone-500">
+                        <p className="font-telugu-ui mt-0.5 line-clamp-1 text-[11px] text-stone-500 dark:text-slate-400">
                           {t('నమూనా:', 'Sample:')}{' '}
                           {card.config.fields.churchNameTe || card.config.fields.churchNameEn}
                         </p>
                       </div>
 
-                      <div className="flex flex-wrap gap-1 text-[10px] font-medium text-stone-600">
+                      <div className="flex flex-wrap gap-1 text-[10px] font-medium text-stone-600 dark:text-slate-300">
                         {filterSpec && (
-                          <span className="rounded bg-white px-1.5 py-0.5 ring-1 ring-stone-200">
+                          <span className="rounded bg-white px-1.5 py-0.5 ring-1 ring-stone-200 dark:bg-slate-900 dark:ring-slate-700">
                             {uiLang === 'en' ? filterSpec.nameEn : filterSpec.nameTe}
                           </span>
                         )}
                         {borderSpec && (
-                          <span className="rounded bg-white px-1.5 py-0.5 ring-1 ring-stone-200">
+                          <span className="rounded bg-white px-1.5 py-0.5 ring-1 ring-stone-200 dark:bg-slate-900 dark:ring-slate-700">
                             {uiLang === 'en' ? borderSpec.nameEn : borderSpec.nameTe}
                           </span>
                         )}
@@ -427,9 +375,9 @@ export function DailyEventShowcase({
                     <button
                       type="button"
                       onClick={() => onSelectShowcaseCard(card, preserveBrand)}
-                      className="font-telugu-ui inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#102447] px-3 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#19376d]"
+                      className="font-telugu-ui inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#102447] px-3 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#19376d] dark:bg-amber-400 dark:text-[#102447] dark:hover:bg-amber-300"
                     >
-                      <Wand2 className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+                      <Wand2 className="h-3.5 w-3.5 text-amber-300 dark:text-[#102447]" aria-hidden="true" />
                       <span>{t('ఈ డిజైన్ వాడండి', 'Customize This Poster')}</span>
                     </button>
                   </article>

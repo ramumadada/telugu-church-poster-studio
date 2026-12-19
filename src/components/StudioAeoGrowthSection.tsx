@@ -175,10 +175,10 @@ const FAQ_ITEMS: FaqItem[] = [
   },
   {
     id: 'faq-ab-concept',
-    qTe: 'A/B పోస్టర్ పోలిక & ఆలోచన నుండి పోస్టర్ (Concept-to-Poster) ఎలా పనిచేస్తాయి?',
-    qEn: 'How do A/B Comparison Studio and Concept-to-Poster work?',
+    qTe: 'A/B పోస్టర్ పోలిక & త్వరిత ఆలోచనలు ఎలా పనిచేస్తాయి?',
+    qEn: 'How do A/B Comparison Studio and Quick Ideas work?',
     aTe: 'మీ కూడిక ఆలోచనను టైప్ చేసి లేదా మాట్లాడితే 32 నియమాలతో తగిన టెంప్లేట్, వాక్యం, బ్యాక్‌గ్రౌండ్ & ఆప్షన్ A/B డిజైన్లు వెంటనే సిద్ధమవుతాయి; పక్కపక్కనే పోల్చి ఉత్తమమైనదాన్ని ఎంచుకోవచ్చు.',
-    aEn: 'Type or speak any service idea across 32 concept rules or 12 quick presets—paired with 12 seasonal calendar windows—to auto-generate Option A and Option B variants for side-by-side comparison.',
+    aEn: 'Type or speak any service idea across 32 built-in rules or 12 quick presets—paired with 12 seasonal calendar windows—to auto-generate Option A and Option B variants for side-by-side comparison.',
   },
 ];
 
@@ -312,23 +312,23 @@ export function StudioAeoGrowthSection({
     <section
       id="studio-guide-and-community"
       aria-labelledby="aeo-guide-heading"
-      className="mt-8 space-y-6 border-t border-stone-200 pt-6"
+      className="mt-8 space-y-6 border-t border-stone-200 pt-6 dark:border-slate-700"
     >
       {/* 1. Concise Direct Answer Box (AEO 40-60 word core summary) */}
-      <div className="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50/80 via-white to-stone-50 p-4 shadow-xs sm:p-5">
+      <div className="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50/80 via-white to-stone-50 p-4 shadow-xs sm:p-5 dark:border-amber-500/35 dark:from-slate-800/90 dark:via-slate-900 dark:to-slate-900">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#102447] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-300">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#102447] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-300 dark:bg-amber-400 dark:text-[#102447]">
             <Sparkles className="h-3 w-3" aria-hidden="true" />
             <span>{t('త్వరిత పరిచయం', 'Quick Answer')}</span>
           </span>
-          <span className="text-xs font-semibold text-emerald-800">
+          <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
             {t('₹0 ఎప్పటికీ ఉచితం • వాటర్‌మార్క్ లేదు', '₹0 Free Forever • Zero Watermarks')}
           </span>
         </div>
 
         <h2
           id="aeo-guide-heading"
-          className="font-telugu-ui mt-2 text-base font-bold text-[#102447] sm:text-lg"
+          className="font-telugu-ui mt-2 text-base font-bold text-[#102447] sm:text-lg dark:text-amber-200"
         >
           {t(
             'తెలుగు చర్చి పోస్టర్ స్టూడియో అంటే ఏమిటి?',
@@ -336,18 +336,16 @@ export function StudioAeoGrowthSection({
           )}
         </h2>
 
-        {uiLang !== 'en' && (
-          <p className="font-telugu-ui mt-1.5 text-sm leading-relaxed text-stone-700">
+        {uiLang === 'te' ? (
+          <p className="font-telugu-ui mt-1.5 text-sm leading-relaxed text-stone-700 dark:text-slate-300">
             తెలుగు చర్చి పోస్టర్ స్టూడియో అనేది ఆంధ్రప్రదేశ్, తెలంగాణ మరియు ప్రపంచవ్యాప్తంగా ఉన్న
             తెలుగు పాస్టర్లు, సంఘ మీడియా సహోదరుల కోసం రూపొందించబడిన ఉచిత, ఆఫ్‌లైన్-సిద్ధ వెబ్ యాప్
             (PWA). స్వచ్ఛమైన తెలుగు యూనికోడ్ ఫాంట్లు, 66 పుస్తకాల IRV బైబిల్ వాక్యాలు, ఫోనెటిక్ &amp;
             వాయిస్ టైపింగ్‌తో వాటర్‌మార్క్ &amp; ప్రకటనలు లేని 9:16 వాట్సాప్ పోస్టర్లను సెకన్లలో తయారు
             చేయండి.
           </p>
-        )}
-
-        {uiLang !== 'te' && (
-          <p className="mt-1.5 text-sm leading-relaxed text-stone-700">
+        ) : (
+          <p className="mt-1.5 text-sm leading-relaxed text-stone-700 dark:text-slate-300">
             Telugu Church Poster Studio is a free, offline-ready Progressive Web App built for
             Telugu pastors and church media volunteers across Andhra Pradesh, Telangana, and the
             global diaspora. Create crisp 9:16 WhatsApp Status and group posters with authentic
@@ -359,7 +357,7 @@ export function StudioAeoGrowthSection({
 
       {/* 2. Compact 3-Step How-To Cards */}
       <div>
-        <h3 className="font-telugu-ui mb-3 text-sm font-bold text-stone-900 sm:text-base">
+        <h3 className="font-telugu-ui mb-3 text-sm font-bold text-stone-900 sm:text-base dark:text-slate-100">
           {t(
             '3 సులభ దశల్లో వాట్సాప్ పోస్టర్ తయారీ విధానం',
             'How to Create a Telugu Church Poster in 3 Steps',
@@ -369,15 +367,15 @@ export function StudioAeoGrowthSection({
           {HOW_TO_STEPS.map((item) => (
             <div
               key={item.step}
-              className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs"
+              className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs dark:border-slate-700 dark:bg-slate-900"
             >
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#102447] text-xs font-bold text-amber-300">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#102447] text-xs font-bold text-amber-300 dark:bg-amber-400 dark:text-[#102447]">
                 {item.step}
               </span>
-              <h4 className="font-telugu-ui mt-2.5 text-sm font-bold text-stone-900">
+              <h4 className="font-telugu-ui mt-2.5 text-sm font-bold text-stone-900 dark:text-slate-100">
                 {t(item.titleTe, item.titleEn)}
               </h4>
-              <p className="font-telugu-ui mt-1 text-xs leading-relaxed text-stone-600">
+              <p className="font-telugu-ui mt-1 text-xs leading-relaxed text-stone-600 dark:text-slate-300">
                 {t(item.bodyTe, item.bodyEn)}
               </p>
             </div>
@@ -386,9 +384,9 @@ export function StudioAeoGrowthSection({
       </div>
 
       {/* 3. Truthful Feature Comparison Table */}
-      <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs">
-        <div className="border-b border-stone-200 bg-stone-50 px-4 py-3">
-          <h3 className="font-telugu-ui text-sm font-bold text-[#102447] sm:text-base">
+      <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs dark:border-slate-700 dark:bg-slate-900">
+        <div className="border-b border-stone-200 bg-stone-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-800/80">
+          <h3 className="font-telugu-ui text-sm font-bold text-[#102447] sm:text-base dark:text-amber-200">
             {t(
               'తెలుగు చర్చి పోస్టర్ స్టూడియో vs సాధారణ డిజైన్ యాప్‌లు',
               'Studio vs Generic Design Apps',
@@ -398,34 +396,34 @@ export function StudioAeoGrowthSection({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[540px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-stone-200 bg-stone-50/70 text-stone-700">
+              <tr className="border-b border-stone-200 bg-stone-50/70 text-stone-700 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-200">
                 <th scope="col" className="font-telugu-ui px-4 py-2.5 font-bold">
                   {t('ఫీచర్', 'Feature')}
                 </th>
-                <th scope="col" className="font-telugu-ui bg-emerald-50/70 px-4 py-2.5 font-bold text-emerald-950">
+                <th scope="col" className="font-telugu-ui bg-emerald-50/70 px-4 py-2.5 font-bold text-emerald-950 dark:bg-emerald-950/45 dark:text-emerald-200">
                   {t('తెలుగు చర్చి పోస్టర్ స్టూడియో', 'Telugu Church Poster Studio')}
                 </th>
-                <th scope="col" className="font-telugu-ui px-4 py-2.5 font-bold text-stone-600">
+                <th scope="col" className="font-telugu-ui px-4 py-2.5 font-bold text-stone-600 dark:text-slate-400">
                   {t('సాధారణ డిజైన్ యాప్‌లు', 'Generic Design Apps')}
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100">
+            <tbody className="divide-y divide-stone-100 dark:divide-slate-800">
               {COMPARISON_ROWS.map((row) => (
                 <tr key={row.featureEn} className="align-top">
                   <th
                     scope="row"
-                    className="font-telugu-ui px-4 py-2.5 font-semibold text-stone-900"
+                    className="font-telugu-ui px-4 py-2.5 font-semibold text-stone-900 dark:text-slate-100"
                   >
                     {t(row.featureTe, row.featureEn)}
                   </th>
-                  <td className="font-telugu-ui bg-emerald-50/40 px-4 py-2.5 font-medium text-emerald-950">
+                  <td className="font-telugu-ui bg-emerald-50/40 px-4 py-2.5 font-medium text-emerald-950 dark:bg-emerald-950/25 dark:text-emerald-200">
                     <span className="inline-flex items-start gap-1.5">
-                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
+                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                       <span>{t(row.studioTe, row.studioEn)}</span>
                     </span>
                   </td>
-                  <td className="font-telugu-ui px-4 py-2.5 text-stone-600">
+                  <td className="font-telugu-ui px-4 py-2.5 text-stone-600 dark:text-slate-400">
                     {t(row.genericTe, row.genericEn)}
                   </td>
                 </tr>
@@ -436,7 +434,7 @@ export function StudioAeoGrowthSection({
       </div>
 
       {/* 4. Church-to-Church WhatsApp GTM Viral Card & 1-Tap Event Caption */}
-      <div className="rounded-2xl border border-amber-300 bg-gradient-to-br from-[#102447] via-[#132c57] to-[#0a1830] p-4 text-white shadow-sm sm:p-5">
+      <div className="rounded-2xl border border-amber-300 bg-gradient-to-br from-[#102447] via-[#132c57] to-[#0a1830] p-4 text-white shadow-sm sm:p-5 dark:border-amber-500/45 dark:from-slate-900 dark:via-[#0f2344] dark:to-slate-950">
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {/* Left: Pastor-to-Pastor Viral Invite */}
           <div className="flex flex-col justify-between rounded-xl border border-amber-300/35 bg-white/5 p-3.5 sm:p-4">
@@ -554,25 +552,25 @@ export function StudioAeoGrowthSection({
       </div>
 
       {/* 5. Collapsible Bilingual AEO FAQ Accordion */}
-      <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:p-5">
+      <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:p-5 dark:border-slate-700 dark:bg-slate-900">
         <div className="mb-3 flex items-center gap-2">
-          <HelpCircle className="h-4 w-4 text-[#102447]" aria-hidden="true" />
-          <h3 className="font-telugu-ui text-sm font-bold text-stone-900 sm:text-base">
+          <HelpCircle className="h-4 w-4 text-[#102447] dark:text-amber-300" aria-hidden="true" />
+          <h3 className="font-telugu-ui text-sm font-bold text-stone-900 sm:text-base dark:text-slate-100">
             {t('తరచుగా అడిగే ప్రశ్నలు (FAQ)', 'Frequently Asked Questions')}
           </h3>
         </div>
 
-        <div className="divide-y divide-stone-200">
+        <div className="divide-y divide-stone-200 dark:divide-slate-700">
           {FAQ_ITEMS.map((faq) => (
             <details key={faq.id} className="group py-2.5 first:pt-0 last:pb-0">
-              <summary className="font-telugu-ui flex cursor-pointer list-none items-center justify-between gap-3 py-1 text-xs font-bold text-stone-900 transition hover:text-[#102447] sm:text-sm [&::-webkit-details-marker]:hidden">
+              <summary className="font-telugu-ui flex cursor-pointer list-none items-center justify-between gap-3 py-1 text-xs font-bold text-stone-900 transition hover:text-[#102447] sm:text-sm dark:text-slate-100 dark:hover:text-amber-300 [&::-webkit-details-marker]:hidden">
                 <span>{t(faq.qTe, faq.qEn)}</span>
                 <ChevronDown
-                  className="h-4 w-4 shrink-0 text-stone-500 transition-transform group-open:rotate-180"
+                  className="h-4 w-4 shrink-0 text-stone-500 transition-transform group-open:rotate-180 dark:text-slate-400"
                   aria-hidden="true"
                 />
               </summary>
-              <p className="font-telugu-ui mt-1.5 pr-6 text-xs leading-relaxed text-stone-600">
+              <p className="font-telugu-ui mt-1.5 pr-6 text-xs leading-relaxed text-stone-600 dark:text-slate-300">
                 {t(faq.aTe, faq.aEn)}
               </p>
             </details>

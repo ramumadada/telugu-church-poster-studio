@@ -4,16 +4,19 @@ import type { UiLanguage } from '../types/poster';
 const UI_LANG_STORAGE_KEY = 'tcps_ui_lang';
 
 function readStoredUiLanguage(): UiLanguage {
-  if (typeof window === 'undefined') return 'bilingual';
+  if (typeof window === 'undefined') return 'en';
   try {
     const saved = window.localStorage.getItem(UI_LANG_STORAGE_KEY);
-    if (saved === 'bilingual' || saved === 'te' || saved === 'en') {
-      return saved;
+    if (saved === 'te') {
+      return 'te';
+    }
+    if (saved === 'en' || saved === 'bilingual') {
+      return 'en';
     }
   } catch {
     // Ignore storage access errors in private browsing or restricted WebViews
   }
-  return 'bilingual';
+  return 'en';
 }
 
 export interface BilingualLabelPair {
@@ -22,8 +25,9 @@ export interface BilingualLabelPair {
 }
 
 /**
- * Manages the bilingual UI display mode (`తెలుగు + EN`, `తెలుగు`, `English`)
- * with safe localStorage persistence and text formatting helpers.
+ * Manages the UI display language (`en` | `te`) with safe localStorage
+ * persistence and text formatting helpers. Legacy `'bilingual'` values fall
+ * back cleanly to `'en'`.
  */
 export function useBilingualUi(initialLanguage?: UiLanguage) {
   const [uiLang, setUiLangState] = useState<UiLanguage>(
@@ -44,26 +48,14 @@ export function useBilingualUi(initialLanguage?: UiLanguage) {
   }, []);
 
   const t = useCallback(
-    (te: string, en: string): string => {
-      if (uiLang === 'te') return te || en;
-      if (uiLang === 'en') return en || te;
-      if (te && en && te !== en) {
-        return `${te} • ${en}`;
-      }
-      return te || en;
-    },
+    (te: string, en: string): string => (uiLang === 'te' ? te : en),
     [uiLang],
   );
 
   const pair = useCallback(
-    (te: string, en: string): BilingualLabelPair => {
-      if (uiLang === 'te') return { primary: te || en };
-      if (uiLang === 'en') return { primary: en || te };
-      if (te && en && te !== en) {
-        return { primary: te, secondary: en };
-      }
-      return { primary: te || en };
-    },
+    (te: string, en: string): BilingualLabelPair => ({
+      primary: uiLang === 'te' ? te : en,
+    }),
     [uiLang],
   );
 

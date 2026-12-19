@@ -200,6 +200,7 @@ describe('Telugu Church Poster Studio UI Integration', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     window.localStorage.clear();
+    window.history.replaceState(null, '', '/');
     anchorClickSpy = vi
       .spyOn(HTMLAnchorElement.prototype, 'click')
       .mockImplementation(() => undefined);
@@ -269,54 +270,85 @@ describe('Telugu Church Poster Studio UI Integration', () => {
     setShareApis({ canShare: undefined, share: undefined });
   });
 
+  async function clickStudioTab(
+    user: ReturnType<typeof userEvent.setup>,
+    name: 'Templates' | 'Text' | 'Style' | 'BG' | 'Bible' | 'Ideas' | 'Compare',
+  ) {
+    const desktopTools = screen.getByRole('complementary', { name: /Studio Tools/i });
+    await user.click(within(desktopTools).getByRole('button', { name }));
+  }
+
+  async function waitForExportReady() {
+    await waitFor(() => {
+      expect(screen.getByText(/\d+\s*(KB|MB)\s+(PNG|JPEG)/i)).toBeInTheDocument();
+    });
+  }
+
   it('renders initial studio with Sunday Worship selected and all 9 template buttons visible', async () => {
+    const user = userEvent.setup();
+    window.history.replaceState(null, '', '/#studio');
     render(<App />);
+
+    await clickStudioTab(user, 'Templates');
 
     for (const tpl of TEMPLATE_LIST) {
       const btn = screen.getByRole('button', { name: new RegExp(tpl.nameEn, 'i') });
       expect(btn).toBeInTheDocument();
-      expect(btn).toHaveTextContent(tpl.nameTe);
     }
 
     const sundayBtn = screen.getByRole('button', { name: /Sunday Worship/i });
     expect(sundayBtn).toHaveAttribute('aria-pressed', 'true');
 
-    await waitFor(() => {
-      expect(screen.getByText(/Ready for WhatsApp/i)).toBeInTheDocument();
-    });
+    await waitForExportReady();
     expect(mockRenderPosterArtifact).toHaveBeenCalled();
+
+    // Switching to Telugu Only UI renders all 9 template names in Telugu
+    await user.click(screen.getByRole('button', { name: 'Telugu Only UI' }));
+    for (const tpl of TEMPLATE_LIST) {
+      const btn = screen.getByRole('button', { name: new RegExp(tpl.nameTe) });
+      expect(btn).toBeInTheDocument();
+    }
   });
 
   it('disables footer credit by default and enforces Dignified Slate theme when switching to Condolence/Memorial', async () => {
     const user = userEvent.setup();
+    window.history.replaceState(null, '', '/#studio');
     render(<App />);
 
+    await clickStudioTab(user, 'Style');
     const footerSwitch = screen.getByRole('switch');
     expect(footerSwitch).toHaveAttribute('aria-checked', 'true');
 
+    await clickStudioTab(user, 'Templates');
     const condolenceBtn = screen.getByRole('button', { name: /Condolence \/ Memorial/i });
     await user.click(condolenceBtn);
-
     expect(condolenceBtn).toHaveAttribute('aria-pressed', 'true');
+
+    await clickStudioTab(user, 'Style');
     expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'false');
 
     const slateThemeBtn = screen.getByRole('button', { name: /Dignified Slate/i });
     expect(slateThemeBtn).toHaveAttribute('aria-pressed', 'true');
 
     // Switching back to Sunday Worship restores footer credit ON
+    await clickStudioTab(user, 'Templates');
     await user.click(screen.getByRole('button', { name: /Sunday Worship/i }));
+    await clickStudioTab(user, 'Style');
     expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
   });
 
   it('reveals 3-point sermon summary and weekly application fields when switching to Sunday Sermon Takeaway', async () => {
     const user = userEvent.setup();
+    window.history.replaceState(null, '', '/#studio');
     render(<App />);
 
     expect(screen.queryByLabelText(/Point 1/i)).not.toBeInTheDocument();
 
+    await clickStudioTab(user, 'Templates');
     const sermonBtn = screen.getByRole('button', { name: /Sunday Sermon Takeaway/i });
     await user.click(sermonBtn);
 
+    await clickStudioTab(user, 'Text');
     const point1 = screen.getByLabelText(/Point 1/i) as HTMLInputElement;
     const point2 = screen.getByLabelText(/Point 2/i) as HTMLInputElement;
     const point3 = screen.getByLabelText(/Point 3/i) as HTMLInputElement;
@@ -332,27 +364,32 @@ describe('Telugu Church Poster Studio UI Integration', () => {
     expect(point1.value).toBe('1. దేవుని వాక్యం విశ్వసించు');
   });
 
-  it('provides live phonetic Telugu typing suggestions and inserts candidate into the active title field', async () => {
+  it('provides live phonetic Telugu typing suggestions inline and inserts candidates into the active title field', async () => {
     const user = userEvent.setup();
+    window.history.replaceState(null, '', '/#studio');
     render(<App />);
 
     const titleInput = screen.getByLabelText(/Service Title/i) as HTMLInputElement;
     await user.clear(titleInput);
     await user.type(titleInput, 'aadivaram');
 
-    const candidateBtn = await screen.findByRole('button', { name: 'ఆదివారం' });
+    const listbox = await screen.findByRole('listbox', { name: /Telugu suggestions/i });
+    const candidateBtn = await within(listbox).findByRole('option', { name: 'ఆదివారం' });
     await user.click(candidateBtn);
 
     expect(titleInput.value.trim()).toBe('ఆదివారం');
 
-    // Also test 1-tap quick Christian phrase insertion
-    const quickChip = screen.getByRole('button', { name: /\+ ఆదివారం ఆరాధన/ });
-    await user.click(quickChip);
-    expect(titleInput.value).toContain('ఆదివారం ఆరాధన');
+    // Verify chained inline replacement on a second phonetic word
+    await user.type(titleInput, 'aaradhana');
+    const secondListbox = await screen.findByRole('listbox', { name: /Telugu suggestions/i });
+    const worshipOption = await within(secondListbox).findByRole('option', { name: 'ఆరాధన' });
+    await user.click(worshipOption);
+    expect(titleInput.value.trim()).toBe('ఆదివారం ఆరాధన');
   });
 
   it('opens My Church Brand Vault, saves & applies brand to posters, and exports/restores JSON backup', async () => {
     const user = userEvent.setup();
+    window.history.replaceState(null, '', '/#studio');
     render(<App />);
 
     await user.click(screen.getByRole('button', { name: /My Church Brand/i }));
@@ -382,7 +419,9 @@ describe('Telugu Church Poster Studio UI Integration', () => {
     expect(speakerInput.value).toBe('పాస్టర్ కె. ఎలీషా గారు');
 
     // Switching templates automatically preserves saved brand defaults
+    await clickStudioTab(user, 'Templates');
     await user.click(screen.getByRole('button', { name: /Friday Fasting Prayer/i }));
+    await clickStudioTab(user, 'Text');
     expect((screen.getByLabelText(/Prayer Leader/i) as HTMLInputElement).value).toBe(
       'పాస్టర్ కె. ఎలీషా గారు',
     );
@@ -426,7 +465,7 @@ describe('Telugu Church Poster Studio UI Integration', () => {
     });
   });
 
-  it('shows Open in Chrome banner in WhatsApp WebView and invokes sharePosterArtifact with pre-rendered artifact on Share click', async () => {
+  it('shows Open in Chrome banner in WhatsApp WebView on Home and opens ShareSheetModal to share with or without caption', async () => {
     setNavigatorUserAgent(WHATSAPP_WEBVIEW_UA);
     const user = userEvent.setup();
 
@@ -435,42 +474,63 @@ describe('Telugu Church Poster Studio UI Integration', () => {
     expect(screen.getByText(/Open in Chrome for 1-Tap Share/i)).toBeInTheDocument();
     expect(screen.getByText(/inside WhatsApp/i)).toBeInTheDocument();
 
+    // Enter Studio from Home CTA
+    await user.click(screen.getByRole('button', { name: /Open Poster Studio/i }));
+
     // Wait for debounced pre-rendered export artifact to be ready
-    await waitFor(() => {
-      expect(screen.getByText(/Ready for WhatsApp/i)).toBeInTheDocument();
-    });
+    await waitForExportReady();
 
     const shareButton = screen.getByRole('button', { name: /Share to WhatsApp/i });
     expect(shareButton).toBeEnabled();
-
     await user.click(shareButton);
 
+    const shareDialog = screen.getByRole('dialog', { name: /Share to WhatsApp/i });
+    const attachCheckbox = within(shareDialog).getByRole('checkbox', {
+      name: /Attach WhatsApp caption/i,
+    });
+    expect(attachCheckbox).toBeChecked();
+
+    await user.click(within(shareDialog).getByRole('button', { name: /Send Image \+ Caption/i }));
     await waitFor(() => {
       expect(mockSharePosterArtifact).toHaveBeenCalledTimes(1);
     });
-    const [artifactArg, titleArg] = mockSharePosterArtifact.mock.calls[0];
+    const [artifactArg, titleArg, optionsArg] = mockSharePosterArtifact.mock.calls[0];
     expect(artifactArg.width).toBe(1080);
     expect(artifactArg.height).toBe(1920);
     expect(titleArg).toBe('ఆదివారం ఆరాధన');
+    expect(optionsArg?.caption).toContain('Sunday Worship Service');
+
+    // Toggle caption off and verify image-only share
+    await user.click(attachCheckbox);
+    expect(attachCheckbox).not.toBeChecked();
+    await user.click(within(shareDialog).getByRole('button', { name: /Send Image Only/i }));
+    await waitFor(() => {
+      expect(mockSharePosterArtifact).toHaveBeenCalledTimes(2);
+    });
+    expect(mockSharePosterArtifact.mock.calls[1][2]).toBeUndefined();
   });
 
-  it('switches UI text dynamically with the bilingual UI switcher (తెలుగు + EN / తెలుగు / English) and opens Bible & About modals', async () => {
+  it('switches UI text dynamically with the bilingual UI switcher (తెలుగు / EN) and opens Bible & About modals', async () => {
     const user = userEvent.setup();
+    window.history.replaceState(null, '', '/#studio');
     render(<App />);
 
-    await waitFor(() => {
-      expect(screen.getByText(/Ready for WhatsApp/i)).toBeInTheDocument();
-    });
+    await waitForExportReady();
+
+    // Confirm legacy 3rd bilingual button is gone
+    expect(
+      screen.queryByRole('button', { name: 'Bilingual Telugu and English UI' }),
+    ).not.toBeInTheDocument();
 
     const teOnlyBtn = screen.getByRole('button', { name: 'Telugu Only UI' });
     await user.click(teOnlyBtn);
     expect(teOnlyBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText('కూడిక / సందర్భం ఎంచుకోండి')).toBeInTheDocument();
+    expect(screen.getByText('వివరాలు నమోదు చేయండి')).toBeInTheDocument();
 
     const enOnlyBtn = screen.getByRole('button', { name: 'English Only UI' });
     await user.click(enOnlyBtn);
     expect(enOnlyBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText('Choose Church Template')).toBeInTheDocument();
+    expect(screen.getByText('Edit Poster Details')).toBeInTheDocument();
 
     // Open Bible Verse Modal and apply custom BSI verse
     await user.click(screen.getByRole('button', { name: /Pick Bible Verse/i }));
@@ -483,17 +543,14 @@ describe('Telugu Church Poster Studio UI Integration', () => {
     await user.click(within(bibleDialog).getByRole('button', { name: /Apply Custom Verse/i }));
     expect(screen.getByText(/యెహోవా నా కాపరి; నాకు లేమి కలుగదు\./)).toBeInTheDocument();
 
-    // Open About/Legal modal to confirm FCRA-safe, zero-ads, and open attributions
-    const aboutButtons = screen.getAllByRole('button', { name: /About/i });
-    await user.click(aboutButtons[0]);
+    // Open About & Legal modal to confirm FCRA-safe, zero-ads, and open attributions
+    await user.click(screen.getByRole('button', { name: /About & Legal/i }));
     const aboutDialog = screen.getByRole('dialog');
     expect(within(aboutDialog).getByText(/100% Free Forever/i)).toBeInTheDocument();
     expect(within(aboutDialog).getByText(/CC BY-SA 4\.0/i)).toBeInTheDocument();
     expect(within(aboutDialog).getByText(/SIL OFL 1\.1/i)).toBeInTheDocument();
 
-    await waitFor(() => {
-      expect(screen.getByText(/Ready for WhatsApp/i)).toBeInTheDocument();
-    });
+    await waitForExportReady();
   });
 
   it('auto-fills saved Brand Vault on initial launch and saves/opens drafts in Drafts Drawer', async () => {
@@ -504,6 +561,7 @@ describe('Telugu Church Poster Studio UI Integration', () => {
     });
 
     const user = userEvent.setup();
+    window.history.replaceState(null, '', '/#studio');
     render(<App />);
 
     await waitFor(
@@ -527,11 +585,12 @@ describe('Telugu Church Poster Studio UI Integration', () => {
 
   it('supports Time-of-Day filter switching, Golden Hour filter chip, secular sliders, Floating Glass & Polaroid frames, and Auto-Optimize Look', async () => {
     const user = userEvent.setup();
+    window.history.replaceState(null, '', '/#studio');
     render(<App />);
 
-    await waitFor(() => {
-      expect(screen.getByText(/Ready for WhatsApp/i)).toBeInTheDocument();
-    });
+    await waitForExportReady();
+
+    await clickStudioTab(user, 'Style');
 
     // Switch Time-of-Day mode to Golden Sunset and Dawn
     const timeGroup = screen.getByRole('group', { name: /Time-of-Day Mode/i });
@@ -556,21 +615,23 @@ describe('Telugu Church Poster Studio UI Integration', () => {
     expect(goldenHourBtn).toHaveAttribute('aria-pressed', 'true');
 
     // Adjust the 3 secular sliders
-    fireEvent.change(screen.getByLabelText(/Filter Intensity/i), { target: { value: '88' } });
-    fireEvent.change(screen.getByLabelText(/Scrim Contrast/i), { target: { value: '64' } });
-    fireEvent.change(screen.getByLabelText(/Backdrop Blur/i), { target: { value: '8' } });
+    fireEvent.change(screen.getByLabelText(/^Intensity$/i), { target: { value: '88' } });
+    fireEvent.change(screen.getByLabelText(/^Scrim$/i), { target: { value: '64' } });
+    fireEvent.change(screen.getByLabelText(/^Blur$/i), { target: { value: '8' } });
     expect(screen.getByText('88%')).toBeInTheDocument();
     expect(screen.getByText('64%')).toBeInTheDocument();
     expect(screen.getByText('8 px')).toBeInTheDocument();
 
-    // Select Floating Glass poster border frame and Polaroid portrait frame
-    const borderGroup = screen.getByRole('group', { name: /Optimal Poster Border Frame/i });
+    // Select Floating Glass poster border frame
+    const borderGroup = screen.getByRole('group', { name: /Border Frames/i });
     const floatingGlassBtn = within(borderGroup).getByRole('button', {
       name: /Floating Glass/i,
     });
     await user.click(floatingGlassBtn);
     expect(floatingGlassBtn).toHaveAttribute('aria-pressed', 'true');
 
+    // Select Polaroid portrait frame in Text tab
+    await clickStudioTab(user, 'Text');
     const portraitGroup = screen.getByRole('group', { name: /Portrait Frame Style/i });
     const polaroidBtn = within(portraitGroup).getByRole('button', { name: /Polaroid/i });
     await user.click(polaroidBtn);
@@ -589,31 +650,34 @@ describe('Telugu Church Poster Studio UI Integration', () => {
     });
 
     // 1-Tap Auto-Optimize Look restores template optimal filter & arch portrait frame
+    await clickStudioTab(user, 'Style');
     await user.click(screen.getByRole('button', { name: /Auto-Optimize Look/i }));
-    expect(within(portraitGroup).getByRole('button', { name: /Sanctuary Arch/i })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    await clickStudioTab(user, 'Text');
+    const restoredPortraitGroup = screen.getByRole('group', { name: /Portrait Frame Style/i });
+    expect(
+      within(restoredPortraitGroup).getByRole('button', { name: /Sanctuary Arch/i }),
+    ).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('opens Free Background Studio modal, selects offline scenic backdrop (scenic-golden-dawn), and searches/imports mocked online photos', async () => {
+  it('opens Backgrounds modal, selects offline scenic backdrop (scenic-golden-dawn), and searches/imports mocked online photos', async () => {
     const user = userEvent.setup();
+    window.history.replaceState(null, '', '/#studio');
     render(<App />);
 
-    await waitFor(() => {
-      expect(screen.getByText(/Ready for WhatsApp/i)).toBeInTheDocument();
-    });
+    await waitForExportReady();
 
-    // Open Free Background Studio modal and select scenic-golden-dawn
-    await user.click(screen.getByRole('button', { name: /Browse Free Photos \(API\)/i }));
-    const bgDialog = screen.getByRole('dialog', { name: /Free Background Studio/i });
+    await clickStudioTab(user, 'BG');
+
+    // Open Backgrounds modal and select scenic-golden-dawn
+    await user.click(screen.getByRole('button', { name: /Browse Photos/i }));
+    const bgDialog = screen.getByRole('dialog', { name: /^Backgrounds$/i });
 
     const goldenDawnBtn = within(bgDialog).getByRole('button', {
       name: /Golden Sanctuary Dawn/i,
     });
     await user.click(goldenDawnBtn);
 
-    expect(screen.queryByRole('dialog', { name: /Free Background Studio/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: /^Backgrounds$/i })).not.toBeInTheDocument();
 
     const expectedGoldenDawnUrl = getOfflineBackdropById('scenic-golden-dawn')?.fullUrl;
     await waitFor(() => {
@@ -624,15 +688,15 @@ describe('Telugu Church Poster Studio UI Integration', () => {
       expect(latestConfig?.customBackgroundAttribution).toBeUndefined();
     });
 
-    // Re-open modal, switch to Free Online Photos tab, search mocked photos, and apply one
-    await user.click(screen.getByRole('button', { name: /Browse Free Photos \(API\)/i }));
-    const reopenedDialog = screen.getByRole('dialog', { name: /Free Background Studio/i });
+    // Re-open modal, switch to Search Photos tab, search mocked photos, and apply one
+    await user.click(screen.getByRole('button', { name: /Browse Photos/i }));
+    const reopenedDialog = screen.getByRole('dialog', { name: /^Backgrounds$/i });
 
     await user.click(
-      within(reopenedDialog).getByRole('tab', { name: /Free Online Photos/i }),
+      within(reopenedDialog).getByRole('tab', { name: /Search Photos/i }),
     );
 
-    const searchInput = within(reopenedDialog).getByLabelText(/Search free photos/i);
+    const searchInput = within(reopenedDialog).getByLabelText(/Search photos/i);
     await user.clear(searchInput);
     await user.type(searchInput, 'Night Sky');
     await user.click(within(reopenedDialog).getByRole('button', { name: /వెతుకు|Search/i }));
@@ -657,7 +721,7 @@ describe('Telugu Church Poster Studio UI Integration', () => {
         expect.objectContaining({ id: 'wikimedia-101' }),
         expect.any(Object),
       );
-      expect(screen.queryByRole('dialog', { name: /Free Background Studio/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole('dialog', { name: /^Backgrounds$/i })).not.toBeInTheDocument();
     });
 
     expect(screen.getByText('John Photographer (CC BY-SA 4.0)')).toBeInTheDocument();
@@ -674,81 +738,89 @@ describe('Telugu Church Poster Studio UI Integration', () => {
       );
     });
 
-    // Clear background via Free Background Studio modal's Clear Background button
-    await user.click(screen.getByRole('button', { name: /Browse Free Photos \(API\)/i }));
-    const clearDialog = screen.getByRole('dialog', { name: /Free Background Studio/i });
+    // Clear background via Backgrounds modal's Clear Background button
+    await user.click(screen.getByRole('button', { name: /Browse Photos/i }));
+    const clearDialog = screen.getByRole('dialog', { name: /^Backgrounds$/i });
     await user.click(within(clearDialog).getByRole('button', { name: /Clear Background/i }));
-    expect(screen.queryByRole('dialog', { name: /Free Background Studio/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: /^Backgrounds$/i })).not.toBeInTheDocument();
     expect(screen.queryByText('John Photographer (CC BY-SA 4.0)')).not.toBeInTheDocument();
   });
 
-  it('runs A/B Comparison Studio workflow: A | B Split slider, Auto-Suggest B, Side-by-Side, Download Both A & B, and picking Option B', async () => {
+  it('runs A/B Comparison Studio workflow: A | B Split slider, Auto-Suggest Option B, Side-by-Side, Swap A ↔ B, and picking Option B', async () => {
     const user = userEvent.setup();
+    window.history.replaceState(null, '', '/#studio');
     render(<App />);
 
-    await waitFor(() => {
-      expect(screen.getByText(/Ready for WhatsApp/i)).toBeInTheDocument();
-    });
-
-    const optionABtn = screen.getByRole('button', { name: /Option A/i });
-    const optionBBtn = screen.getByRole('button', { name: /Option B/i });
-    expect(optionABtn).toHaveAttribute('aria-pressed', 'true');
-    expect(optionBBtn).toHaveAttribute('aria-pressed', 'false');
+    await waitForExportReady();
 
     // Edit shared text copy on Option A and confirm it syncs when picking Option B later
     const titleInput = screen.getByLabelText(/Service Title/i) as HTMLInputElement;
     await user.clear(titleInput);
     await user.type(titleInput, 'ప్రత్యేక ఆదివారం ఆరాధన');
 
+    await clickStudioTab(user, 'Compare');
+
+    const optionABtn = screen.getByRole('button', { name: 'Option A' });
+    const optionBBtn = screen.getByRole('button', { name: 'Option B' });
+    expect(optionABtn).toHaveAttribute('aria-pressed', 'true');
+    expect(optionBBtn).toHaveAttribute('aria-pressed', 'false');
+
     // Enter A | B Split mode and drag comparison range slider
     const splitBtn = screen.getByRole('button', { name: /A \| B Split/i });
     await user.click(splitBtn);
     expect(splitBtn).toHaveAttribute('aria-pressed', 'true');
 
-    const canvasB = screen.getByLabelText(/Option B poster canvas preview/i);
-    expect(canvasB.style.clipPath).toBe('inset(0 0 0 50%)');
+    const splitSlider = screen.getByRole('slider', { name: /A B split slider/i });
+    const splitStage = splitSlider.previousElementSibling as HTMLElement;
+    expect(splitStage.querySelector('[style*="width: 50%"]')).not.toBeNull();
 
-    const splitSlider = screen.getByRole('slider', { name: /A\/B comparison split/i });
     fireEvent.change(splitSlider, { target: { value: '30' } });
-    expect(canvasB.style.clipPath).toBe('inset(0 0 0 30%)');
-    expect(screen.getByText('A (30%)')).toBeInTheDocument();
-    expect(screen.getByText('B (70%)')).toBeInTheDocument();
+    expect(splitStage.querySelector('[style*="width: 30%"]')).not.toBeNull();
+    expect(splitStage.querySelector('[style*="left: 30%"]')).not.toBeNull();
 
-    // Click Auto-Suggest B while comparing
-    await user.click(screen.getByRole('button', { name: /Auto-Suggest B/i }));
+    // Click Auto-Suggest Option B while comparing
+    await user.click(screen.getByRole('button', { name: /Auto-Suggest Option B/i }));
     expect(splitBtn).toHaveAttribute('aria-pressed', 'true');
 
-    // Switch to Side-by-Side mode and test Download Both A & B
+    // Switch to Side-by-Side mode and verify both variant previews render
     const sideBySideBtn = screen.getByRole('button', { name: /Side-by-Side/i });
     await user.click(sideBySideBtn);
     expect(sideBySideBtn).toHaveAttribute('aria-pressed', 'true');
+    const stageSection = screen.getByRole('region', { name: /Live Poster Canvas/i });
+    expect(stageSection.querySelectorAll('canvas')).toHaveLength(2);
 
-    const callsBeforeBoth = mockTriggerFileDownload.mock.calls.length;
-    await user.click(screen.getByRole('button', { name: /Download Both A & B/i }));
-    await waitFor(() => {
-      expect(mockTriggerFileDownload.mock.calls.length).toBe(callsBeforeBoth + 2);
-    });
-    expect(mockTriggerFileDownload.mock.calls[callsBeforeBoth][1]).toMatch(/-option-a\./);
-    expect(mockTriggerFileDownload.mock.calls[callsBeforeBoth + 1][1]).toMatch(/-option-b\./);
+    // Swap A ↔ B and confirm Option A's theme swaps away from Royal Navy & Gold, then swap back
+    await user.click(screen.getByRole('button', { name: /Swap A ↔ B/i }));
+    await user.click(screen.getByRole('button', { name: 'Option A' }));
+    await clickStudioTab(user, 'Style');
+    expect(screen.getByRole('button', { name: /Royal Navy & Gold/i })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    await clickStudioTab(user, 'Compare');
+    await user.click(screen.getByRole('button', { name: /Swap A ↔ B/i }));
 
     // Pick Option B winner and verify Option B becomes active while preserving shared text copy
-    const previewAside = screen.getByRole('complementary');
-    await user.click(within(previewAside).getByRole('button', { name: /Pick B/i }));
-    expect(screen.getByRole('button', { name: /Option B/i })).toHaveAttribute(
+    await user.click(screen.getByRole('button', { name: 'Use Option B' }));
+    expect(screen.getByRole('button', { name: 'Option B' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
+    await clickStudioTab(user, 'Text');
     expect((screen.getByLabelText(/Service Title/i) as HTMLInputElement).value).toBe(
       'ప్రత్యేక ఆదివారం ఆరాధన',
     );
 
     // Changing theme on Option B keeps Option A's theme independent
+    await clickStudioTab(user, 'Style');
     await user.click(screen.getByRole('button', { name: /Emerald & Ivory/i }));
     expect(screen.getByRole('button', { name: /Emerald & Ivory/i })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
-    await user.click(screen.getByRole('button', { name: /Option A/i }));
+    await clickStudioTab(user, 'Compare');
+    await user.click(screen.getByRole('button', { name: 'Option A' }));
+    await clickStudioTab(user, 'Style');
     expect(screen.getByRole('button', { name: /Royal Navy & Gold/i })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -759,34 +831,27 @@ describe('Telugu Church Poster Studio UI Integration', () => {
     );
   });
 
-  it('supports Telugu Voice Typing via webkitSpeechRecognition in PhoneticTeluguBar and inserts final speech into active Service Title field', async () => {
+  it('supports Telugu Voice Typing via webkitSpeechRecognition in InlineTeluguInput and inserts final speech into active Service Title field', async () => {
     speechWin.webkitSpeechRecognition = MockSpeechRecognition;
     const user = userEvent.setup();
+    window.history.replaceState(null, '', '/#studio');
     render(<App />);
 
-    await waitFor(() => {
-      expect(screen.getByText(/Ready for WhatsApp/i)).toBeInTheDocument();
-    });
+    await waitForExportReady();
 
     const titleInput = screen.getByLabelText(/Service Title/i) as HTMLInputElement;
     await user.clear(titleInput);
 
-    // Toggle voice language pill to en-IN and back to te-IN
-    const enPill = screen.getByRole('button', { name: /en-IN \(EN->తె\)/i });
-    const tePill = screen.getByRole('button', { name: /te-IN \(తెలుగు\)/i });
-    await user.click(enPill);
-    expect(enPill).toHaveAttribute('aria-pressed', 'true');
-    await user.click(tePill);
-    expect(tePill).toHaveAttribute('aria-pressed', 'true');
-
-    // Start Voice Typing
-    const micBtn = screen.getByRole('button', { name: /Start Voice Typing/i });
+    // Start inline Voice Typing inside Service Title field
+    const micBtn = within(titleInput.parentElement!).getByRole('button', {
+      name: 'Voice typing',
+    });
     await user.click(micBtn);
 
     const instance = MockSpeechRecognition.latestInstance;
     expect(instance).not.toBeNull();
     expect(instance?.lang).toBe('te-IN');
-    expect(screen.getByText(/Listening\.\.\. Speak now/i)).toBeInTheDocument();
+    expect(screen.getByText(/Listening\.\.\. Speak Telugu/i)).toBeInTheDocument();
 
     // Emit interim transcript and verify live preview pill updates
     act(() => {
@@ -809,7 +874,7 @@ describe('Telugu Church Poster Studio UI Integration', () => {
     expect(titleInput.value).toBe('ఆదివారం ప్రత్యేక ప్రార్థన');
   });
 
-  it('generates Option A and B via Concept-to-Poster Studio using mocked MyMemory, Datamuse, Wikimedia/Picsum, and IRV Bible while preserving saved Church Brand', async () => {
+  it('generates Option A and B via embedded Ideas tab using mocked MyMemory, Datamuse, Wikimedia/Picsum, and IRV Bible while preserving saved Church Brand', async () => {
     await saveBrandProfile({
       ...createDefaultBrandProfile(),
       churchNameTe: 'హోసన్నా ప్రార్థనా మందిరం',
@@ -906,6 +971,7 @@ describe('Telugu Church Poster Studio UI Integration', () => {
       });
 
     const user = userEvent.setup();
+    window.history.replaceState(null, '', '/#studio');
     render(<App />);
 
     await waitFor(
@@ -917,68 +983,64 @@ describe('Telugu Church Poster Studio UI Integration', () => {
       { timeout: 4000 },
     );
 
-    // Open Concept-to-Poster Studio modal
-    await user.click(screen.getByRole('button', { name: /Concept -> Poster \(Free API\)/i }));
-    const conceptDialog = screen.getByRole('dialog', {
-      name: /Concept → Poster Studio/i,
-    });
+    // Open embedded Quick Ideas panel inside Ideas drawer
+    await clickStudioTab(user, 'Ideas');
 
     // Click a quick preset chip first to verify 12 presets work
-    const fastingPreset = within(conceptDialog).getByRole('button', {
+    const fastingPreset = screen.getByRole('button', {
       name: /Family Blessing Fasting Prayer/i,
     });
     await user.click(fastingPreset);
-    const conceptInput = within(conceptDialog).getByLabelText(
-      /Your Poster Concept/i,
+    const conceptInput = screen.getByLabelText(
+      /Your church event or sermon topic/i,
     ) as HTMLTextAreaElement;
     expect(conceptInput.value).toBe('కుటుంబ ఆశీర్వాద ఉపవాస ప్రార్థన');
 
-    // Type "Youth Revival Fire" and enable parallel English verse
+    // Type "Youth Revival Fire" and enable English Bible verse
     await user.clear(conceptInput);
     await user.type(conceptInput, 'Youth Revival Fire');
-    await user.click(
-      within(conceptDialog).getByLabelText(/Include parallel English verse \(KJV\)/i),
-    );
+    await user.click(screen.getByLabelText(/Include English Bible verse/i));
 
-    await user.click(
-      within(conceptDialog).getByRole('button', { name: /Generate Poster A & B/i }),
-    );
+    await user.click(screen.getByRole('button', { name: /Generate Poster A & B/i }));
 
+    // Friendly status banner confirms generation without exposing developer/API jargon
     await waitFor(() => {
       expect(
-        screen.queryByRole('dialog', { name: /Concept → Poster Studio/i }),
-      ).not.toBeInTheDocument();
+        screen.getByText(/Created Option A and Option B from your idea/i),
+      ).toBeInTheDocument();
     });
-
-    // Verify status banner lists summary & free APIs used
-    expect(screen.getByText('MyMemory')).toBeInTheDocument();
-    expect(screen.getByText('Datamuse')).toBeInTheDocument();
-    expect(screen.getByText('IRV Bible')).toBeInTheDocument();
-    expect(screen.getByText('Wikimedia')).toBeInTheDocument();
+    expect(screen.queryByText(/MyMemory/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Datamuse/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/IRV Bible/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Wikimedia/i)).not.toBeInTheDocument();
 
     // Verify Option A applied Revival & Gospel template with preserved Church Brand
+    expect((screen.getByLabelText(/Crusade Title/i) as HTMLInputElement).value).toBe(
+      'యువజన ఉజ్జీవ అగ్ని',
+    );
+    expect((screen.getByLabelText(/Guest \/ Main Speaker/i) as HTMLInputElement).value).toBe(
+      'పాస్టర్ ఎం. జోసెఫ్ గారు',
+    );
+    await clickStudioTab(user, 'Templates');
     expect(
       screen.getByRole('button', { name: /Revival & Gospel Meeting/i }),
     ).toHaveAttribute('aria-pressed', 'true');
-    expect((screen.getByLabelText(/Crusade Title/i) as HTMLInputElement).value).toBe(
-      'యువజన ఉజ్జీవ అగ్ని',
-    );
-    expect((screen.getByLabelText(/Guest \/ Main Speaker/i) as HTMLInputElement).value).toBe(
-      'పాస్టర్ ఎం. జోసెఫ్ గారు',
-    );
 
     // Switch to Option B and confirm Church Brand & shared concept copy are preserved with a distinct theme
-    await user.click(screen.getByRole('button', { name: /Option B/i }));
-    expect(screen.getByRole('button', { name: /Option B/i })).toHaveAttribute(
+    await clickStudioTab(user, 'Compare');
+    await user.click(screen.getByRole('button', { name: 'Option B' }));
+    expect(screen.getByRole('button', { name: 'Option B' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
+    await clickStudioTab(user, 'Text');
     expect((screen.getByLabelText(/Crusade Title/i) as HTMLInputElement).value).toBe(
       'యువజన ఉజ్జీవ అగ్ని',
     );
     expect((screen.getByLabelText(/Guest \/ Main Speaker/i) as HTMLInputElement).value).toBe(
       'పాస్టర్ ఎం. జోసెఫ్ గారు',
     );
+    await clickStudioTab(user, 'Style');
     expect(screen.getByRole('button', { name: /Deep Maroon & Gold/i })).toHaveAttribute(
       'aria-pressed',
       'false',
@@ -997,7 +1059,7 @@ describe('Telugu Church Poster Studio UI Integration', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    // Wait for brand hydration and verify Daily Event Showcase renders sample preview cards
+    // Wait for brand hydration and verify Daily Event Showcase renders on Home
     await waitFor(() => {
       expect(screen.getByText(/Daily Seasonal Showcase/i)).toBeInTheDocument();
     });
@@ -1021,8 +1083,8 @@ describe('Telugu Church Poster Studio UI Integration', () => {
     expect(customizeButtons.length).toBeGreaterThanOrEqual(4);
     await user.click(customizeButtons[0]);
 
-    // Verify loaded notice banner appears and saved Church Brand replaced the sample church name
-    expect(screen.getByText(/Loaded Showcase Design:/i)).toBeInTheDocument();
+    // Verify navigation to docked Studio and saved Church Brand applied
+    expect(window.location.hash).toBe('#studio');
     await waitFor(
       () => {
         expect((screen.getByLabelText(/Speaker \/ Pastor/i) as HTMLInputElement).value).toBe(
@@ -1032,7 +1094,14 @@ describe('Telugu Church Poster Studio UI Integration', () => {
       { timeout: 4000 },
     );
 
-    // Switch Poster Design Style, new Filter Mood, new Border Frame, and new Portrait Frame
+    // Select new Portrait Frame on Text tab
+    const portraitGroup = screen.getByRole('group', { name: /Portrait Frame Style/i });
+    const doubleRingBtn = within(portraitGroup).getByRole('button', { name: /Double Gold Ring/i });
+    await user.click(doubleRingBtn);
+    expect(doubleRingBtn).toHaveAttribute('aria-pressed', 'true');
+
+    // Switch Poster Design Style, new Filter Mood, and new Border Frame on Style tab
+    await clickStudioTab(user, 'Style');
     const designStyleGroup = screen.getByRole('group', { name: /Poster Design Style/i });
     const splitHeroBtn = within(designStyleGroup).getByRole('button', { name: /Modern Split Hero/i });
     await user.click(splitHeroBtn);
@@ -1043,20 +1112,15 @@ describe('Telugu Church Poster Studio UI Integration', () => {
     await user.click(sparkleBtn);
     expect(sparkleBtn).toHaveAttribute('aria-pressed', 'true');
 
-    const borderGroup = screen.getByRole('group', { name: /Poster Border Frame/i });
+    const borderGroup = screen.getByRole('group', { name: /Border Frames/i });
     const bethlehemBtn = within(borderGroup).getByRole('button', {
       name: /Bethlehem Star & Rays/i,
     });
     await user.click(bethlehemBtn);
     expect(bethlehemBtn).toHaveAttribute('aria-pressed', 'true');
-
-    const portraitGroup = screen.getByRole('group', { name: /Portrait Frame Style/i });
-    const doubleRingBtn = within(portraitGroup).getByRole('button', { name: /Double Gold Ring/i });
-    await user.click(doubleRingBtn);
-    expect(doubleRingBtn).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('opens Free GenAI / Worker modal, saves Worker URL & BYO Gemini key, and refreshes Daily Showcase from Worker API', async () => {
+  it('opens Free GenAI / Worker modal via About & Legal -> Advanced Settings, saves Worker URL & BYO Gemini key, and refreshes Daily Showcase from Worker API', async () => {
     const workerPack = buildDailyShowcasePack('2026-12-25', {
       seasonOverride: 'christmas-celebration',
       generatedBy: 'gemini-free',
@@ -1078,10 +1142,13 @@ describe('Telugu Church Poster Studio UI Integration', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    const showcaseSection = screen.getByText(/Daily Seasonal Showcase/i).closest('section')!;
-    await user.click(
-      within(showcaseSection).getByRole('button', { name: /Free GenAI \/ Worker/i }),
-    );
+    // Confirm no developer/API controls clutter the main Home showcase
+    expect(screen.queryByRole('button', { name: /Free GenAI \/ Worker/i })).not.toBeInTheDocument();
+    expect(screen.queryByText('Gemini Free')).not.toBeInTheDocument();
+
+    // Open discreet Advanced Settings via About & Legal modal
+    await user.click(screen.getByRole('button', { name: /About & Legal/i }));
+    await user.click(screen.getByRole('button', { name: /Advanced Settings/i }));
 
     const modal = screen.getByRole('dialog', { name: /Free GenAI & Worker Setup/i });
     await user.type(
@@ -1108,11 +1175,15 @@ describe('Telugu Church Poster Studio UI Integration', () => {
     });
 
     await waitFor(() => {
-      expect(within(showcaseSection).getByText('Gemini Free')).toBeInTheDocument();
+      expect(fetchSpy).toHaveBeenCalledWith(
+        expect.stringContaining('https://poster-worker.example.workers.dev/api/daily-showcase'),
+        expect.any(Object),
+      );
     });
+    expect(screen.queryByText('Gemini Free')).not.toBeInTheDocument();
   });
 
-  it('supports 10-second mobile quick edits: 1-tap timing chips, honorific chips, field clear, inline Next Verse swap, and thumb-dock share/save', async () => {
+  it('supports 10-second mobile quick edits: 1-tap timing chips, honorific chips, field clear, inline Next Verse swap, and ShareSheet share/download', async () => {
     const curatedPresets = [
       {
         id: 'sw-1',
@@ -1162,6 +1233,7 @@ describe('Telugu Church Poster Studio UI Integration', () => {
       });
 
     const user = userEvent.setup();
+    window.history.replaceState(null, '', '/#studio');
     render(<App />);
 
     // 1-Tap timing preset updates Date & Time immediately without typing
@@ -1187,12 +1259,16 @@ describe('Telugu Church Poster Studio UI Integration', () => {
       expect(screen.getByText(/సంతోషముతో యెహోవాను సేవించుడి/i)).toBeInTheDocument();
     });
 
-    // Wait for pre-rendered export artifact, then test mobile sticky thumb dock Share & Save
-    await screen.findByText(/Ready for WhatsApp/i);
-    await user.click(screen.getByRole('button', { name: /Quick Send to WhatsApp/i }));
-    expect(mockSharePosterArtifact).toHaveBeenCalledTimes(1);
+    // Wait for pre-rendered export artifact, then test ShareSheetModal Share & Download
+    await waitForExportReady();
+    await user.click(screen.getByRole('button', { name: /Share to WhatsApp/i }));
+    const shareDialog = screen.getByRole('dialog', { name: /Share to WhatsApp/i });
+    await user.click(within(shareDialog).getByRole('button', { name: /Send Image \+ Caption/i }));
+    await waitFor(() => {
+      expect(mockSharePosterArtifact).toHaveBeenCalledTimes(1);
+    });
 
-    await user.click(screen.getByRole('button', { name: /Quick Save Poster/i }));
+    await user.click(within(shareDialog).getByRole('button', { name: /Download Image/i }));
     expect(mockTriggerFileDownload).toHaveBeenCalledTimes(1);
   });
 });

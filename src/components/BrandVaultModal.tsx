@@ -186,8 +186,8 @@ export function BrandVaultModal({
       aria-labelledby="brand-vault-title"
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4"
     >
-      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-2xl">
-        <div className="flex items-center justify-between border-b border-stone-200 bg-[#102447] px-4 py-3 text-white sm:px-5">
+      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-2xl dark:border dark:border-slate-700 dark:bg-slate-900">
+        <div className="flex items-center justify-between border-b border-stone-200 bg-[#102447] px-4 py-3 text-white sm:px-5 dark:border-slate-700 dark:bg-slate-950">
           <div className="flex items-center gap-2">
             <BookmarkCheck className="h-5 w-5 text-amber-300" aria-hidden="true" />
             <h2 id="brand-vault-title" className="font-telugu-ui text-base font-bold sm:text-lg">
@@ -205,7 +205,7 @@ export function BrandVaultModal({
         </div>
 
         <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
-          <p className="font-telugu-ui rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs text-amber-950">
+          <p className="font-telugu-ui rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs text-amber-950 dark:border-amber-500/40 dark:bg-amber-950/35 dark:text-amber-100">
             {t(
               'మీ సంఘం పేరు, లోగో, పాస్టర్ గారి వివరాలు ఒక్కసారి సేవ్ చేస్తే ప్రతి టెంప్లేట్‌లో ఆటోమేటిక్‌గా వస్తాయి (మీ ఫోన్‌లో మాత్రమే సేవ్ అవుతాయి).',
               'Save your church name, logo, pastor details & defaults once — they auto-fill every new poster privately on your device.',
@@ -215,7 +215,7 @@ export function BrandVaultModal({
           {statusMsg && (
             <div
               role="status"
-              className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-900"
+              className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-900 dark:border-emerald-500/40 dark:bg-emerald-950/40 dark:text-emerald-200"
             >
               {statusMsg}
             </div>
@@ -223,7 +223,7 @@ export function BrandVaultModal({
           {errorMsg && (
             <div
               role="alert"
-              className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800"
+              className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800 dark:border-rose-500/40 dark:bg-rose-950/40 dark:text-rose-200"
             >
               {errorMsg}
             </div>
@@ -234,7 +234,7 @@ export function BrandVaultModal({
             <div>
               <label
                 htmlFor="vault-church-name-te"
-                className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700"
+                className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700 dark:text-slate-300"
               >
                 {t('సంఘం పేరు (తెలుగు)', 'Church Name (Telugu)')}
               </label>
@@ -250,7 +250,7 @@ export function BrandVaultModal({
                     }))
                   }
                   placeholder="కృపా ప్రార్థనా మందిరం"
-                  className="font-telugu-ui min-h-[44px] w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                  className="font-telugu-ui min-h-[44px] w-full rounded-xl border border-stone-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
                 />
                 <button
                   type="button"
@@ -262,7 +262,7 @@ export function BrandVaultModal({
                       churchNameTe: transliteratePhraseOffline(prev.churchNameTe),
                     }))
                   }
-                  className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-stone-300 bg-stone-50 text-[#102447] hover:bg-stone-100"
+                  className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-stone-300 bg-stone-50 text-[#102447] hover:bg-stone-100 dark:border-slate-600 dark:bg-slate-800 dark:text-amber-300 dark:hover:bg-slate-700"
                 >
                   <Wand2 className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -272,7 +272,7 @@ export function BrandVaultModal({
             <div>
               <label
                 htmlFor="vault-church-name-en"
-                className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700"
+                className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700 dark:text-slate-300"
               >
                 {t('సంఘం పేరు (English)', 'Church Name (English)')}
               </label>
@@ -284,22 +284,22 @@ export function BrandVaultModal({
                   setForm((prev) => ({ ...prev, churchNameEn: e.target.value }))
                 }
                 placeholder="Grace Prayer Fellowship"
-                className="min-h-[44px] w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                className="min-h-[44px] w-full rounded-xl border border-stone-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
               />
             </div>
           </div>
 
           {/* Church Logo */}
-          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-stone-200 bg-stone-50/70 p-3">
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-stone-200 bg-stone-50/70 p-3 dark:border-slate-700 dark:bg-slate-800/60">
             {form.logoDataUrl && (
               <img
                 src={form.logoDataUrl}
                 alt="Church logo preview"
-                className="h-12 w-12 rounded-full border border-stone-300 object-cover"
+                className="h-12 w-12 rounded-full border border-stone-300 object-cover dark:border-slate-600"
               />
             )}
-            <label className="font-telugu-ui inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-50">
-              <ImagePlus className="h-4 w-4 text-[#102447]" aria-hidden="true" />
+            <label className="font-telugu-ui inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+              <ImagePlus className="h-4 w-4 text-[#102447] dark:text-amber-300" aria-hidden="true" />
               <span>
                 {form.logoDataUrl
                   ? t('సంఘం లోగో మార్చు', 'Change Church Logo')
@@ -316,7 +316,7 @@ export function BrandVaultModal({
               <button
                 type="button"
                 onClick={() => setForm((prev) => ({ ...prev, logoDataUrl: undefined }))}
-                className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700"
+                className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 dark:border-rose-500/40 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/70"
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
                 <span>{t('తొలగించు', 'Remove')}</span>
@@ -325,12 +325,12 @@ export function BrandVaultModal({
           </div>
 
           {/* Pastor Details */}
-          <div className="space-y-3 rounded-xl border border-stone-200 p-3">
+          <div className="space-y-3 rounded-xl border border-stone-200 p-3 dark:border-slate-700 dark:bg-slate-800/40">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-telugu-ui text-xs font-bold uppercase tracking-wide text-stone-600">
+              <span className="font-telugu-ui text-xs font-bold uppercase tracking-wide text-stone-600 dark:text-slate-300">
                 {t('పాస్టర్ గారి వివరాలు', 'Pastor Details')}
               </span>
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-stone-800">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-stone-800 dark:text-slate-200">
                 <input
                   type="checkbox"
                   checked={form.useDaivajanuluHonorific}
@@ -340,7 +340,7 @@ export function BrandVaultModal({
                       useDaivajanuluHonorific: e.target.checked,
                     }))
                   }
-                  className="h-4 w-4 accent-[#102447]"
+                  className="h-4 w-4 accent-[#102447] dark:accent-amber-400"
                 />
                 <span className="font-telugu-ui">
                   {t('"దైవజనులు" గౌరవ పదవి వాడు', 'Prefix "దైవజనులు" honorific')}
@@ -352,7 +352,7 @@ export function BrandVaultModal({
               <div>
                 <label
                   htmlFor="vault-pastor-te"
-                  className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700"
+                  className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700 dark:text-slate-300"
                 >
                   {t('పాస్టర్ పేరు (తెలుగు)', 'Pastor Name (Telugu)')}
                 </label>
@@ -368,7 +368,7 @@ export function BrandVaultModal({
                       }))
                     }
                     placeholder="పాస్టర్ పి. జాన్ పాల్ గారు"
-                    className="font-telugu-ui min-h-[44px] w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                    className="font-telugu-ui min-h-[44px] w-full rounded-xl border border-stone-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
                   />
                   <button
                     type="button"
@@ -379,7 +379,7 @@ export function BrandVaultModal({
                         pastorNameTe: transliteratePhraseOffline(prev.pastorNameTe),
                       }))
                     }
-                    className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-stone-300 bg-stone-50 text-[#102447] hover:bg-stone-100"
+                    className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-stone-300 bg-stone-50 text-[#102447] hover:bg-stone-100 dark:border-slate-600 dark:bg-slate-800 dark:text-amber-300 dark:hover:bg-slate-700"
                   >
                     <Wand2 className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -389,7 +389,7 @@ export function BrandVaultModal({
               <div>
                 <label
                   htmlFor="vault-pastor-en"
-                  className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700"
+                  className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700 dark:text-slate-300"
                 >
                   {t('పాస్టర్ పేరు (English)', 'Pastor Name (English)')}
                 </label>
@@ -401,7 +401,7 @@ export function BrandVaultModal({
                     setForm((prev) => ({ ...prev, pastorNameEn: e.target.value }))
                   }
                   placeholder="Pastor P. John Paul"
-                  className="min-h-[44px] w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                  className="min-h-[44px] w-full rounded-xl border border-stone-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
                 />
               </div>
             </div>
@@ -412,11 +412,11 @@ export function BrandVaultModal({
                   <img
                     src={form.pastorPhotoDataUrl}
                     alt="Pastor portrait preview"
-                    className="h-11 w-11 rounded-full border border-stone-300 object-cover"
+                    className="h-11 w-11 rounded-full border border-stone-300 object-cover dark:border-slate-600"
                   />
                 )}
-                <label className="font-telugu-ui inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-50">
-                  <ImagePlus className="h-4 w-4 text-[#102447]" aria-hidden="true" />
+                <label className="font-telugu-ui inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+                  <ImagePlus className="h-4 w-4 text-[#102447] dark:text-amber-300" aria-hidden="true" />
                   <span>
                     {form.pastorPhotoDataUrl
                       ? t('పాస్టర్ ఫోటో మార్చు', 'Change Pastor Photo')
@@ -435,7 +435,7 @@ export function BrandVaultModal({
                     onClick={() =>
                       setForm((prev) => ({ ...prev, pastorPhotoDataUrl: undefined }))
                     }
-                    className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700"
+                    className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 dark:border-rose-500/40 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/70"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -453,8 +453,8 @@ export function BrandVaultModal({
                     }
                     className={`font-telugu-ui min-h-[44px] rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
                       form.pastorFrameStyle === frame.id
-                        ? 'border-[#102447] bg-[#102447] text-white'
-                        : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50'
+                        ? 'border-[#102447] bg-[#102447] text-white dark:border-amber-400 dark:bg-[#1e3a6e] dark:text-white'
+                        : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                     }`}
                   >
                     {t(frame.nameTe, frame.nameEn)}
@@ -469,7 +469,7 @@ export function BrandVaultModal({
             <div>
               <label
                 htmlFor="vault-default-timings"
-                className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700"
+                className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700 dark:text-slate-300"
               >
                 {t('ఆదివారం సమయం', 'Default Sunday Timings')}
               </label>
@@ -483,14 +483,14 @@ export function BrandVaultModal({
                     defaultTimings: e.target.value.normalize('NFC'),
                   }))
                 }
-                className="font-telugu-ui min-h-[44px] w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                className="font-telugu-ui min-h-[44px] w-full rounded-xl border border-stone-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
               />
             </div>
 
             <div>
               <label
                 htmlFor="vault-default-phone"
-                className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700"
+                className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700 dark:text-slate-300"
               >
                 {t('సంప్రదింపు ఫోన్', 'Default Contact Phone')}
               </label>
@@ -502,7 +502,7 @@ export function BrandVaultModal({
                   setForm((prev) => ({ ...prev, defaultPhone: e.target.value }))
                 }
                 placeholder="+91 98480 12345"
-                className="min-h-[44px] w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                className="min-h-[44px] w-full rounded-xl border border-stone-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
               />
             </div>
           </div>
@@ -510,7 +510,7 @@ export function BrandVaultModal({
           <div>
             <label
               htmlFor="vault-default-address"
-              className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700"
+              className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700 dark:text-slate-300"
             >
               {t('సంఘం చిరునామా', 'Default Church Address')}
             </label>
@@ -524,7 +524,7 @@ export function BrandVaultModal({
                   defaultAddress: e.target.value.normalize('NFC'),
                 }))
               }
-              className="font-telugu-ui min-h-[44px] w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+              className="font-telugu-ui min-h-[44px] w-full rounded-xl border border-stone-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
             />
           </div>
 
@@ -532,7 +532,7 @@ export function BrandVaultModal({
             <div>
               <label
                 htmlFor="vault-theme-select"
-                className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700"
+                className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700 dark:text-slate-300"
               >
                 {t('ఇష్టమైన రంగు థీమ్', 'Preferred Color Theme')}
               </label>
@@ -545,7 +545,7 @@ export function BrandVaultModal({
                     preferredTheme: e.target.value as ThemeId,
                   }))
                 }
-                className="font-telugu-ui min-h-[44px] w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
+                className="font-telugu-ui min-h-[44px] w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
               >
                 {POSTER_THEME_LIST.map((theme) => (
                   <option key={theme.id} value={theme.id}>
@@ -558,7 +558,7 @@ export function BrandVaultModal({
             <div>
               <label
                 htmlFor="vault-font-select"
-                className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700"
+                className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700 dark:text-slate-300"
               >
                 {t('ఇష్టమైన ఫాంట్ జత', 'Preferred Font Pair')}
               </label>
@@ -571,7 +571,7 @@ export function BrandVaultModal({
                     preferredFontPair: e.target.value as FontPairId,
                   }))
                 }
-                className="font-telugu-ui min-h-[44px] w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
+                className="font-telugu-ui min-h-[44px] w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
               >
                 {FONT_PAIR_LIST.map((pair) => (
                   <option key={pair.id} value={pair.id}>
@@ -583,22 +583,22 @@ export function BrandVaultModal({
           </div>
 
           {/* JSON Backup & Restore */}
-          <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
-            <p className="font-telugu-ui mb-2 text-xs font-bold text-stone-800">
+          <div className="rounded-xl border border-stone-200 bg-stone-50 p-3 dark:border-slate-700 dark:bg-slate-800/60">
+            <p className="font-telugu-ui mb-2 text-xs font-bold text-stone-800 dark:text-slate-200">
               {t('JSON బ్యాకప్ & రీస్టోర్', 'JSON Backup & Restore')}
             </p>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => void handleExportJson()}
-                className="font-telugu-ui inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-100"
+                className="font-telugu-ui inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               >
-                <Download className="h-4 w-4 text-[#102447]" aria-hidden="true" />
+                <Download className="h-4 w-4 text-[#102447] dark:text-amber-300" aria-hidden="true" />
                 <span>{t('బ్యాకప్ డౌన్‌లోడ్', 'Export JSON Backup')}</span>
               </button>
 
-              <label className="font-telugu-ui inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-100">
-                <Upload className="h-4 w-4 text-[#102447]" aria-hidden="true" />
+              <label className="font-telugu-ui inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+                <Upload className="h-4 w-4 text-[#102447] dark:text-amber-300" aria-hidden="true" />
                 <span>{t('బ్యాకప్ రీస్టోర్', 'Restore JSON Backup')}</span>
                 <input
                   type="file"
@@ -617,7 +617,7 @@ export function BrandVaultModal({
                       setStatusMsg(t('బ్రాండ్ వివరాలు తొలగించబడ్డాయి.', 'Saved brand cleared.'));
                     });
                   }}
-                  className="font-telugu-ui inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                  className="font-telugu-ui inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:border-rose-500/40 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/70"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                   <span>{t('రీసెట్', 'Clear Brand')}</span>
@@ -628,12 +628,12 @@ export function BrandVaultModal({
         </div>
 
         {/* Footer */}
-        <div className="flex flex-wrap justify-end gap-2 border-t border-stone-200 bg-stone-50 px-4 py-3 sm:px-5">
+        <div className="flex flex-wrap justify-end gap-2 border-t border-stone-200 bg-stone-50 px-4 py-3 sm:px-5 dark:border-slate-700 dark:bg-slate-950/90">
           <button
             type="button"
             disabled={isBusy}
             onClick={() => void handleSaveOnly()}
-            className="font-telugu-ui min-h-[44px] rounded-xl border border-[#102447] bg-white px-4 py-2 text-xs font-bold text-[#102447] hover:bg-stone-100 sm:text-sm"
+            className="font-telugu-ui min-h-[44px] rounded-xl border border-[#102447] bg-white px-4 py-2 text-xs font-bold text-[#102447] hover:bg-stone-100 sm:text-sm dark:border-amber-400/60 dark:bg-slate-800 dark:text-amber-200 dark:hover:bg-slate-700"
           >
             {t('సేవ్ చేయండి', 'Save Brand')}
           </button>
@@ -641,7 +641,7 @@ export function BrandVaultModal({
             type="button"
             disabled={isBusy}
             onClick={() => void handleSaveApply()}
-            className="font-telugu-ui min-h-[44px] rounded-xl bg-[#102447] px-4 py-2 text-xs font-bold text-white hover:bg-[#19376d] sm:text-sm"
+            className="font-telugu-ui min-h-[44px] rounded-xl bg-[#102447] px-4 py-2 text-xs font-bold text-white hover:bg-[#19376d] sm:text-sm dark:bg-amber-400 dark:text-[#102447] dark:hover:bg-amber-300"
           >
             {t('సేవ్ చేసి పోస్టర్‌కు వర్తింపజేయండి', 'Save & Apply to Current Poster')}
           </button>

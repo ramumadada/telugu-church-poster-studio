@@ -11,11 +11,7 @@ function pickLocalizedPair(
   const cleanTe = te.trim();
   const cleanEn = en.trim();
   if (uiLang === 'te') return cleanTe || cleanEn;
-  if (uiLang === 'en') return cleanEn || cleanTe;
-  if (cleanTe && cleanEn && cleanTe.toLowerCase() !== cleanEn.toLowerCase()) {
-    return `${cleanTe} (${cleanEn})`;
-  }
-  return cleanTe || cleanEn;
+  return cleanEn || cleanTe;
 }
 
 /**
@@ -36,7 +32,7 @@ export function resolveStudioShareUrl(): string {
 }
 
 /**
- * Builds an authentic, zero-hype bilingual/Telugu/English invitation message
+ * Builds an authentic, zero-hype Telugu/English invitation message
  * for pastors and church media volunteers.
  */
 export function buildPastorInviteText(
@@ -59,27 +55,14 @@ export function buildPastorInviteText(
     ].join('\n');
   }
 
-  if (uiLang === 'en') {
-    return [
-      'Greetings Pastors & Church Media Volunteers,',
-      '',
-      'Create WhatsApp-ready Telugu & English church posters in 10 seconds—completely free:',
-      '• 100% Free Forever • Zero Watermarks • Zero Ads',
-      '• Native Telugu Unicode + Phonetic & Voice Typing',
-      '• Offline 66-Book IRV Telugu & KJV Bible + 9 Church Templates',
-      '• Saved "My Church Brand" Vault (Private & Offline PWA)',
-      '',
-      `Open Studio: ${url}`,
-    ].join('\n');
-  }
-
   return [
-    '🙏 వందనాలు Pastors & Church Media Volunteers,',
+    'Greetings Pastors & Church Media Volunteers,',
     '',
-    '10 సెకన్లలో చర్చి వాట్సాప్ పోస్టర్లు ఉచితంగా తయారు చేసుకోండి (Sunday Worship, Fasting Prayer, Revival, VBS):',
+    'Create WhatsApp-ready Telugu & English church posters in 10 seconds—completely free:',
     '• 100% Free Forever • Zero Watermarks • Zero Ads',
-    '• స్వచ్ఛమైన తెలుగు యూనికోడ్ + Phonetic & Voice Typing',
-    '• 66-Book Offline IRV Bible + 9 Church Templates',
+    '• Native Telugu Unicode + Phonetic & Voice Typing',
+    '• Offline 66-Book IRV Telugu & KJV Bible + 9 Church Templates',
+    '• Saved "My Church Brand" Vault (Private & Offline PWA)',
     '',
     `Open Studio: ${url}`,
   ].join('\n');

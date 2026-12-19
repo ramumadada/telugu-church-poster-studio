@@ -1,32 +1,38 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Download, Eye, Share2, Sparkles, Wand2, X } from 'lucide-react';
 import {
   AboutLegalModal,
   BibleVerseModal,
   BilingualHeader,
   BrandVaultModal,
   ConceptToPosterModal,
-  DailyEventShowcase,
   DraftsDrawer,
-  FormatStyleOptions,
   FreeBackgroundModal,
   GenAiSettingsModal,
-  PosterPreviewCard,
-  StructuredFieldsEditor,
-  StudioAeoGrowthSection,
-  StudioFooter,
-  TemplatePicker,
+  HomePage,
+  ShareSheetModal,
+  StudioWorkspace,
   WebViewBanner,
+  type AppViewMode,
+  type StudioToolTab,
 } from './components';
-import { useBilingualUi, useBrandVault, usePosterExport } from './hooks';
-import type { ConceptApiSource, ConceptGenerationResult } from './lib/concepts';
+import {
+  useBilingualUi,
+  useBrandVault,
+  usePosterExport,
+  useThemeMode,
+} from './hooks';
+import type { ConceptGenerationResult } from './lib/concepts';
 import {
   TEMPLATE_LIST,
   createDefaultPosterConfig,
   createOptimalABVariant,
 } from './lib/poster';
-import { applyShowcaseCardToStudio, buildDailyShowcasePack, fetchDailyShowcase } from './lib/showcase';
 import { sharePosterArtifact, triggerFileDownload } from './lib/share';
+import {
+  applyShowcaseCardToStudio,
+  buildDailyShowcasePack,
+  fetchDailyShowcase,
+} from './lib/showcase';
 import { applyBrandToPosterConfig } from './lib/storage';
 import type {
   ABCompareViewMode,
@@ -58,6 +64,19 @@ function resolveInitialTemplateFromUrl(): TemplateId {
   return 'sunday-worship';
 }
 
+function resolveInitialViewFromUrl(): AppViewMode {
+  if (typeof window === 'undefined') return 'home';
+  const params = new URLSearchParams(window.location.search);
+  const rawTemplate = params.get('template')?.trim();
+  if (rawTemplate && TEMPLATE_LIST.some((tpl) => tpl.id === rawTemplate)) {
+    return 'studio';
+  }
+  if (window.location.hash === '#studio') {
+    return 'studio';
+  }
+  return 'home';
+}
+
 function syncSharedFields(
   targetFields: PosterFields,
   sourceFields: PosterFields,
@@ -72,6 +91,7 @@ function syncSharedFields(
 
 export function App() {
   const { uiLang, setUiLang, t } = useBilingualUi();
+  const { isDark, toggleThemeMode } = useThemeMode();
   const {
     brand,
     drafts,
@@ -83,6 +103,11 @@ export function App() {
     exportBackup,
     restoreBackup,
   } = useBrandVault();
+
+  const [activeView, setActiveView] = useState<AppViewMode>(() =>
+    resolveInitialViewFromUrl(),
+  );
+  const [activeStudioTab, setActiveStudioTab] = useState<StudioToolTab>('text');
 
   const [abState, setAbState] = useState<ABStudioState>(() => {
     const initialA = createDefaultPosterConfig(resolveInitialTemplateFromUrl(), null);
@@ -101,8 +126,9 @@ export function App() {
   const [isBrandModalOpen, setIsBrandModalOpen] = useState(false);
   const [isDraftsOpen, setIsDraftsOpen] = useState(false);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
-  const [conceptBanner, setConceptBanner] = useState<ConceptGenerationResult | null>(null);
-  const [showcaseLoadedCard, setShowcaseLoadedCard] = useState<DailyShowcaseCard | null>(null);
+  const [isShareSheetOpen, setIsShareSheetOpen] = useState(false);
+
+  const [conceptBannerText, setConceptBannerText] = useState<string | null>(null);
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
   const [seasonOverride, setSeasonOverride] = useState<SeasonalEventId | ''>('');
   const [showcasePack, setShowcasePack] = useState<DailyShowcasePack | null>(() =>
@@ -115,12 +141,35 @@ export function App() {
 
   const hasAutoAppliedBrandRef = useRef(false);
   const userEditedBeforeLoadRef = useRef(false);
-  const previewSectionRef = useRef<HTMLDivElement | null>(null);
-  const step2SectionRef = useRef<HTMLDivElement | null>(null);
   const showcaseReqSeqRef = useRef(0);
 
   const activeConfig =
     abState.activeVariant === 'B' ? abState.variantB : abState.variantA;
+
+  // Keep hash navigation synchronized with browser Back/Forward
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onHashChange = () => {
+      if (window.location.hash === '#studio') {
+        setActiveView('studio');
+      } else if (window.location.hash === '#home' || window.location.hash === '') {
+        setActiveView('home');
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const handleChangeView = useCallback((view: AppViewMode) => {
+    setActiveView(view);
+    if (typeof window !== 'undefined') {
+      const targetHash = view === 'studio' ? '#studio' : '#home';
+      if (window.location.hash !== targetHash) {
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${targetHash}`);
+      }
+      window.scrollTo?.({ top: 0, behavior: 'auto' });
+    }
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -229,10 +278,18 @@ export function App() {
         variantB: nextB,
         activeVariant: 'A',
       }));
-      setConceptBanner(null);
-      setShowcaseLoadedCard(null);
+      setConceptBannerText(null);
     },
     [brand],
+  );
+
+  const handleSelectTemplateAndOpen = useCallback(
+    (templateId: TemplateId) => {
+      handleSelectTemplate(templateId);
+      setActiveStudioTab('text');
+      handleChangeView('studio');
+    },
+    [handleSelectTemplate, handleChangeView],
   );
 
   const handleSelectShowcaseCard = useCallback(
@@ -247,14 +304,11 @@ export function App() {
         variantB,
         activeVariant: 'A',
       }));
-      setConceptBanner(null);
-      setShowcaseLoadedCard(card);
-      step2SectionRef.current?.scrollIntoView?.({
-        behavior: 'smooth',
-        block: 'start',
-      });
+      setConceptBannerText(null);
+      setActiveStudioTab('text');
+      handleChangeView('studio');
     },
-    [brand],
+    [brand, handleChangeView],
   );
 
   const handleUpdateFields = useCallback(
@@ -446,19 +500,23 @@ export function App() {
     [saveDraft],
   );
 
-  const handleLoadDraft = useCallback((draftConfig: PosterConfig) => {
-    userEditedBeforeLoadRef.current = true;
-    const loadedA: PosterConfig = {
-      ...draftConfig,
-      updatedAt: Date.now(),
-    };
-    setAbState((prev) => ({
-      ...prev,
-      variantA: loadedA,
-      variantB: createOptimalABVariant(loadedA),
-      activeVariant: 'A',
-    }));
-  }, []);
+  const handleLoadDraft = useCallback(
+    (draftConfig: PosterConfig) => {
+      userEditedBeforeLoadRef.current = true;
+      const loadedA: PosterConfig = {
+        ...draftConfig,
+        updatedAt: Date.now(),
+      };
+      setAbState((prev) => ({
+        ...prev,
+        variantA: loadedA,
+        variantB: createOptimalABVariant(loadedA),
+        activeVariant: 'A',
+      }));
+      handleChangeView('studio');
+    },
+    [handleChangeView],
+  );
 
   const handleRestoreVaultBackup = useCallback(
     async (rawJson: string) => {
@@ -523,78 +581,62 @@ export function App() {
     }));
   }, []);
 
-  const handleApplyConceptResult = useCallback((result: ConceptGenerationResult) => {
-    userEditedBeforeLoadRef.current = true;
-    setAbState((prev) => ({
-      ...prev,
-      variantA: result.variantA,
-      variantB: result.variantB,
-      activeVariant: 'A',
-    }));
-    setConceptBanner(result);
-    setShowcaseLoadedCard(null);
-  }, []);
-
-  const formatApiBadge = (source: ConceptApiSource): string => {
-    switch (source) {
-      case 'gemini-free':
-        return 'Gemini Free';
-      case 'cloudflare-workers-ai':
-        return 'Workers AI';
-      case 'groq-free':
-        return 'Groq';
-      case 'openrouter-free':
-        return 'OpenRouter';
-      case 'mymemory':
-        return 'MyMemory';
-      case 'datamuse':
-        return 'Datamuse';
-      case 'wikimedia':
-        return 'Wikimedia';
-      case 'picsum':
-        return 'Picsum';
-      case 'irv-bible':
-        return 'IRV Bible';
-      case 'offline-scenic':
-      case 'deterministic-calendar':
-      default:
-        return 'Offline Scenic';
-    }
-  };
-
-  const scrollToPreview = () => {
-    previewSectionRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
-  };
-
-  const handleSharePoster = useCallback(() => {
-    setShareFeedback(null);
-    const shareTitle =
-      activeConfig.fields.eventTitleTe.trim() ||
-      activeConfig.fields.eventTitleEn.trim() ||
-      'Telugu Church Poster';
-
-    if (artifact) {
-      // Invoke sharePosterArtifact synchronously inside click gesture so Chromium user activation never expires
-      void sharePosterArtifact(artifact, shareTitle).then((result) => {
-        setShareFeedback(result.message);
-      });
-      return;
-    }
-
-    void renderNow().then((fresh) => {
-      if (!fresh) return;
-      const fallbackFilename =
-        fresh.file?.name ||
-        `church-poster.${fresh.mimeType === 'image/png' ? 'png' : 'jpg'}`;
-      triggerFileDownload(fresh.blob, fallbackFilename);
-      setShareFeedback(
+  const handleApplyConceptResult = useCallback(
+    (result: ConceptGenerationResult) => {
+      userEditedBeforeLoadRef.current = true;
+      setAbState((prev) => ({
+        ...prev,
+        variantA: result.variantA,
+        variantB: result.variantB,
+        activeVariant: 'A',
+      }));
+      setConceptBannerText(
         t(
-          'పోస్టర్ డౌన్‌లోడ్ చేయబడింది. Gallery నుండి WhatsApp లో షేర్ చేయండి.',
-          'Poster downloaded. Attach it from your Gallery in WhatsApp.',
+          'మీ ఆలోచన ఆధారంగా రెండు డిజైన్లు (A & B) సిద్ధమయ్యాయి. అవసరమైతే మార్చుకోండి!',
+          'Created Option A and Option B from your idea — adjust anything you like below.',
         ),
       );
-    });
-  }, [activeConfig, artifact, renderNow, t]);
+      setActiveStudioTab('text');
+      handleChangeView('studio');
+    },
+    [handleChangeView, t],
+  );
+
+  const handleShareWithCaption = useCallback(
+    (caption?: string) => {
+      setShareFeedback(null);
+      const shareTitle =
+        activeConfig.fields.eventTitleTe.trim() ||
+        activeConfig.fields.eventTitleEn.trim() ||
+        'Telugu Church Poster';
+
+      if (artifact) {
+        void sharePosterArtifact(
+          artifact,
+          shareTitle,
+          caption ? { caption } : undefined,
+        ).then((result) => {
+          setShareFeedback(result.message);
+        });
+        return;
+      }
+
+      void renderNow().then((fresh) => {
+        if (!fresh) return;
+        const fallbackFilename =
+          fresh.file?.name ||
+          `church-poster.${fresh.mimeType === 'image/png' ? 'png' : 'jpg'}`;
+        triggerFileDownload(fresh.blob, fallbackFilename);
+        setShareFeedback(
+          t(
+            'పోస్టర్ డౌన్‌లోడ్ చేయబడింది. Gallery నుండి WhatsApp లో షేర్ చేయండి.',
+            'Poster downloaded. Attach it from your Gallery in WhatsApp.',
+          ),
+        );
+      });
+    },
+    [activeConfig, artifact, renderNow, t],
+  );
 
   const handleDownloadPoster = useCallback(() => {
     setShareFeedback(null);
@@ -616,249 +658,99 @@ export function App() {
   }, [artifact, renderNow, t]);
 
   return (
-    <div className="min-h-screen bg-stone-50 text-stone-900">
+    <div className="min-h-screen bg-stone-50 text-stone-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
       <BilingualHeader
+        activeView={activeView}
+        onChangeView={handleChangeView}
         uiLang={uiLang}
         onChangeUiLang={setUiLang}
+        isDark={isDark}
+        onToggleTheme={toggleThemeMode}
         t={t}
         hasSavedBrand={Boolean(brand)}
         draftsCount={drafts.length}
-        isOnline={isOnline}
         onOpenBrandVault={() => setIsBrandModalOpen(true)}
         onOpenDrafts={() => setIsDraftsOpen(true)}
         onOpenAbout={() => setIsAboutOpen(true)}
       />
 
-      <WebViewBanner t={t} />
-
-      <main className="mx-auto mt-3 max-w-7xl px-3 sm:mt-4 sm:px-6">
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-5">
-          {/* Structured Left Editor Column (Below top preview on mobile for instant 1-tap share) */}
-          <div className="order-2 space-y-4 lg:order-1 lg:col-span-7">
-            <TemplatePicker
-              selectedTemplateId={activeConfig.templateId}
-              onSelectTemplate={handleSelectTemplate}
-              uiLang={uiLang}
-              t={t}
-            />
-
-            <div
-              ref={step2SectionRef}
-              id="step-2-section"
-              className="scroll-mt-32 space-y-3 lg:scroll-mt-20"
-            >
-              {showcaseLoadedCard && (
-                <div
-                  role="status"
-                  aria-live="polite"
-                  className="flex items-start justify-between gap-2 rounded-2xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs text-emerald-950 shadow-xs"
-                >
-                  <div className="min-w-0 space-y-0.5">
-                    <p className="font-telugu-ui font-bold text-emerald-900">
-                      {t(
-                        `నమూనా డిజైన్ లోడ్ అయింది: "${showcaseLoadedCard.titleTe}"`,
-                        `Loaded Showcase Design: "${showcaseLoadedCard.titleEn}"`,
-                      )}
-                    </p>
-                    <p className="font-telugu-ui text-[11px] text-emerald-800">
-                      {t(
-                        'ఇప్పుడు దిగువ మీ ఫోటో, సంఘం పేరు & సమయాలు మార్చి వాట్సాప్‌లో షేర్ చేయండి.',
-                        'Swap your photo, church name, and service timings below — Option A & B are both styled!',
-                      )}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowcaseLoadedCard(null)}
-                    aria-label={t('సూచన మూసివేయి', 'Dismiss loaded design notice')}
-                    className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-emerald-800 hover:bg-emerald-100"
-                  >
-                    <X className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-              )}
-
-              <StructuredFieldsEditor
-                config={activeConfig}
-                onUpdateFields={handleUpdateFields}
-                onOpenBiblePicker={() => setIsBibleModalOpen(true)}
-                uiLang={uiLang}
-                t={t}
-              />
-            </div>
-
-            {/* Concept -> Poster (Free API) Trigger Card */}
-            <section
-              aria-label={t('ఆలోచన → పోస్టర్ స్టూడియో', 'Concept to Poster Studio')}
-              className="rounded-2xl border border-amber-300 bg-gradient-to-r from-[#102447] via-[#173566] to-[#102447] p-3.5 text-white shadow-sm sm:p-4"
-            >
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-amber-300">
-                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span className="font-telugu-ui">
-                      {t('స్మార్ట్ ఆలోచన స్టూడియో • Telugu Voice + Free APIs', 'Smart Idea Studio • Telugu Voice + Free APIs')}
-                    </span>
-                  </div>
-                  <p className="font-telugu-ui mt-1 text-sm font-semibold text-white">
-                    {t(
-                      'మీ కూడిక ఆలోచన చెబితే చాలు — వాక్యం, డిజైన్ & A/B పోస్టర్లు వెంటనే సిద్ధం!',
-                      'Type or speak any church concept — auto-matches template, IRV Bible verse, backdrop & Option A/B!',
-                    )}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setIsConceptModalOpen(true)}
-                  className="font-telugu-ui inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-400 px-4 py-2 text-xs font-bold text-[#102447] shadow-xs transition hover:bg-amber-300 sm:text-sm"
-                >
-                  <Wand2 className="h-4 w-4" aria-hidden="true" />
-                  <span>{t('ఆలోచన → పోస్టర్ (Free API)', 'Concept -> Poster (Free API)')}</span>
-                </button>
-              </div>
-
-              {conceptBanner && (
-                <div
-                  role="status"
-                  aria-live="polite"
-                  className="mt-3 flex items-start justify-between gap-2 rounded-xl border border-amber-300/40 bg-white/10 px-3 py-2 text-xs text-white"
-                >
-                  <div className="min-w-0 space-y-1">
-                    {uiLang !== 'en' && (
-                      <p className="font-telugu-ui font-semibold text-amber-100">
-                        {conceptBanner.summaryTe}
-                      </p>
-                    )}
-                    {uiLang !== 'te' && (
-                      <p className="text-[11px] text-white/90">{conceptBanner.summaryEn}</p>
-                    )}
-                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                      {conceptBanner.usedApis.map((api) => (
-                        <span
-                          key={api}
-                          className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-amber-200"
-                        >
-                          {formatApiBadge(api)}
-                        </span>
-                      ))}
-                      {!isOnline && (
-                        <span className="rounded-full bg-amber-400/20 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
-                          {t('ఆఫ్‌లైన్ మోడ్', 'Offline Mode')}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setConceptBanner(null)}
-                    aria-label={t('సూచన బ్యానర్ మూసివేయి', 'Dismiss concept summary')}
-                    className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-white/80 hover:bg-white/10"
-                  >
-                    <X className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-              )}
-            </section>
-
-            <DailyEventShowcase
-              pack={showcasePack}
-              isLoading={isShowcaseLoading}
-              seasonOverride={seasonOverride}
-              onChangeSeason={setSeasonOverride}
-              onSelectShowcaseCard={handleSelectShowcaseCard}
-              onOpenGenAiSettings={() => setIsGenAiModalOpen(true)}
-              uiLang={uiLang}
-              t={t}
-            />
-
-            <FormatStyleOptions
-              config={activeConfig}
-              onUpdateConfig={handleUpdateConfig}
-              onOpenBackgroundModal={() => setIsBackgroundModalOpen(true)}
-              uiLang={uiLang}
-              t={t}
-            />
-          </div>
-
-          {/* Sticky Live Preview & A/B Studio (Top above fold on mobile, sticky on desktop) */}
-          <div
-            ref={previewSectionRef}
-            id="poster-preview-section"
-            className="order-1 scroll-mt-32 lg:sticky lg:top-[72px] lg:order-2 lg:col-span-5 lg:max-h-[calc(100vh-5rem)] lg:scroll-mt-20 lg:overflow-y-auto"
-          >
-            <PosterPreviewCard
-              variantA={abState.variantA}
-              variantB={abState.variantB}
-              activeVariant={abState.activeVariant}
-              compareView={abState.compareView}
-              artifact={artifact}
-              isRendering={isRendering}
-              isReady={isReady}
-              renderError={renderError}
-              shareFeedback={shareFeedback}
-              onShareFeedbackChange={setShareFeedback}
-              onSharePoster={handleSharePoster}
-              onDownloadPoster={handleDownloadPoster}
-              onSelectVariant={handleSelectVariant}
-              onChangeCompareView={handleChangeCompareView}
-              onAutoSuggestB={handleAutoSuggestB}
-              onSwapAB={handleSwapAB}
-              onApplyWinner={handleApplyWinner}
-              onSaveDraft={handleSaveCurrentDraft}
-              uiLang={uiLang}
-              t={t}
-            />
-          </div>
-        </div>
-
-        <StudioAeoGrowthSection
+      {activeView === 'home' ? (
+        <>
+          <WebViewBanner t={t} />
+          <HomePage
+            uiLang={uiLang}
+            t={t}
+            activeConfig={activeConfig}
+            showcasePack={showcasePack}
+            isLoadingShowcase={isShowcaseLoading}
+            seasonOverride={seasonOverride}
+            onChangeSeason={setSeasonOverride}
+            onSelectTemplateAndOpen={handleSelectTemplateAndOpen}
+            onSelectShowcaseCardAndOpen={handleSelectShowcaseCard}
+            onOpenStudio={() => handleChangeView('studio')}
+            onOpenQuickIdeas={() => setIsConceptModalOpen(true)}
+            onOpenLegal={() => setIsAboutOpen(true)}
+          />
+        </>
+      ) : (
+        <StudioWorkspace
+          variantA={abState.variantA}
+          variantB={abState.variantB}
+          activeVariant={abState.activeVariant}
+          compareView={abState.compareView}
+          activeConfig={activeConfig}
+          activeTab={activeStudioTab}
+          onChangeTab={setActiveStudioTab}
+          artifact={artifact}
+          isRendering={isRendering}
+          isReady={isReady}
+          renderError={renderError}
+          brand={brand}
+          isOnline={isOnline}
+          showcasePack={showcasePack}
+          isLoadingShowcase={isShowcaseLoading}
+          seasonOverride={seasonOverride}
+          onChangeSeason={setSeasonOverride}
+          onSelectTemplate={handleSelectTemplate}
+          onSelectShowcaseCard={handleSelectShowcaseCard}
+          onUpdateFields={handleUpdateFields}
+          onUpdateConfig={handleUpdateConfig}
+          onOpenBiblePicker={() => setIsBibleModalOpen(true)}
+          onOpenBackgroundModal={() => setIsBackgroundModalOpen(true)}
+          onOpenShareSheet={() => {
+            setShareFeedback(null);
+            setIsShareSheetOpen(true);
+          }}
+          onDownloadPoster={handleDownloadPoster}
+          onSaveDraft={handleSaveCurrentDraft}
+          onSelectVariant={handleSelectVariant}
+          onChangeCompareView={handleChangeCompareView}
+          onAutoSuggestB={handleAutoSuggestB}
+          onSwapAB={handleSwapAB}
+          onApplyWinner={handleApplyWinner}
+          onApplyConceptResult={handleApplyConceptResult}
+          conceptBanner={conceptBannerText}
+          onDismissConceptBanner={() => setConceptBannerText(null)}
           uiLang={uiLang}
           t={t}
-          activeConfig={activeConfig}
         />
-      </main>
-
-      <StudioFooter onOpenLegal={() => setIsAboutOpen(true)} t={t} />
-
-      {/* Mobile Sticky Bottom 1-Tap Thumb Dock (WhatsApp Quick Send, Save, Preview) */}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-amber-200 bg-white/95 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleSharePoster}
-            disabled={isRendering || !artifact}
-            aria-label={t('వెంటనే వాట్సాప్ పంపండి', 'Quick Send to WhatsApp')}
-            className="font-telugu-ui flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
-          >
-            <Share2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{t('వెంటనే షేర్', 'Quick Send')}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleDownloadPoster}
-            aria-label={t('పోస్టర్ సేవ్ చేయండి', 'Quick Save Poster')}
-            className="font-telugu-ui inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#102447] bg-[#102447] px-3 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#19376d]"
-          >
-            <Download className="h-4 w-4" aria-hidden="true" />
-            <span>{t('సేవ్', 'Save')}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={scrollToPreview}
-            aria-label={t('ప్రివ్యూకు వెళ్ళు', 'Scroll to Top Preview')}
-            className="font-telugu-ui inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs font-semibold text-stone-800 shadow-xs hover:bg-stone-50"
-          >
-            <Eye className="h-4 w-4 text-[#102447]" aria-hidden="true" />
-            <span>{t('ప్రివ్యూ', 'Preview')}</span>
-          </button>
-        </div>
-      </div>
+      )}
 
       {/* Modals & Drawers */}
+      <ShareSheetModal
+        isOpen={isShareSheetOpen}
+        onClose={() => setIsShareSheetOpen(false)}
+        config={activeConfig}
+        artifact={artifact}
+        isRendering={isRendering}
+        shareFeedback={shareFeedback}
+        onShareWithCaption={handleShareWithCaption}
+        onDownloadPoster={handleDownloadPoster}
+        onSaveDraft={handleSaveCurrentDraft}
+        uiLang={uiLang}
+        t={t}
+      />
+
       <ConceptToPosterModal
         isOpen={isConceptModalOpen}
         onClose={() => setIsConceptModalOpen(false)}
@@ -920,6 +812,10 @@ export function App() {
         isOpen={isAboutOpen}
         onClose={() => setIsAboutOpen(false)}
         isOnline={isOnline}
+        onOpenAdvanced={() => {
+          setIsAboutOpen(false);
+          setIsGenAiModalOpen(true);
+        }}
         t={t}
       />
 

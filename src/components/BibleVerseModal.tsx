@@ -276,9 +276,9 @@ export function BibleVerseModal({
       aria-labelledby="bible-modal-title"
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4"
     >
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-2xl">
+      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-2xl dark:border dark:border-slate-700 dark:bg-slate-900">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-stone-200 bg-[#102447] px-4 py-3 text-white sm:px-5">
+        <div className="flex items-center justify-between border-b border-stone-200 bg-[#102447] px-4 py-3 text-white sm:px-5 dark:border-slate-700 dark:bg-slate-950">
           <div className="flex items-center gap-2">
             <BookOpen className="h-5 w-5 text-amber-300" aria-hidden="true" />
             <h2 id="bible-modal-title" className="font-telugu-ui text-base font-bold sm:text-lg">
@@ -296,7 +296,7 @@ export function BibleVerseModal({
         </div>
 
         {/* Tabs + Parallel English Toggle */}
-        <div className="border-b border-stone-200 bg-stone-50 px-4 py-2.5 sm:px-5">
+        <div className="border-b border-stone-200 bg-stone-50 px-4 py-2.5 sm:px-5 dark:border-slate-700 dark:bg-slate-950/90">
           <div className="flex flex-wrap gap-2" role="tablist">
             <button
               type="button"
@@ -305,8 +305,8 @@ export function BibleVerseModal({
               onClick={() => setActiveTab('curated')}
               className={`font-telugu-ui inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition sm:text-sm ${
                 activeTab === 'curated'
-                  ? 'bg-[#102447] text-white'
-                  : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-100'
+                  ? 'bg-[#102447] text-white dark:border dark:border-amber-400 dark:bg-[#1e3a6e] dark:text-white'
+                  : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
               }`}
             >
               <Sparkles className="h-4 w-4" aria-hidden="true" />
@@ -320,8 +320,8 @@ export function BibleVerseModal({
               onClick={() => setActiveTab('full-bible')}
               className={`font-telugu-ui inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition sm:text-sm ${
                 activeTab === 'full-bible'
-                  ? 'bg-[#102447] text-white'
-                  : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-100'
+                  ? 'bg-[#102447] text-white dark:border dark:border-amber-400 dark:bg-[#1e3a6e] dark:text-white'
+                  : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
               }`}
             >
               <BookOpen className="h-4 w-4" aria-hidden="true" />
@@ -335,8 +335,8 @@ export function BibleVerseModal({
               onClick={() => setActiveTab('custom')}
               className={`font-telugu-ui inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition sm:text-sm ${
                 activeTab === 'custom'
-                  ? 'bg-[#102447] text-white'
-                  : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-100'
+                  ? 'bg-[#102447] text-white dark:border dark:border-amber-400 dark:bg-[#1e3a6e] dark:text-white'
+                  : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
               }`}
             >
               <FileEdit className="h-4 w-4" aria-hidden="true" />
@@ -344,12 +344,12 @@ export function BibleVerseModal({
             </button>
           </div>
 
-          <label className="mt-2 inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-stone-700">
+          <label className="mt-2 inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-stone-700 dark:text-slate-300">
             <input
               type="checkbox"
               checked={includeEnglish}
               onChange={(e) => setIncludeEnglish(e.target.checked)}
-              className="h-4 w-4 rounded border-stone-300 accent-[#102447]"
+              className="h-4 w-4 rounded border-stone-300 accent-[#102447] dark:border-slate-600 dark:accent-amber-400"
             />
             <span className="font-telugu-ui">
               {t('ఇంగ్లీష్ (KJV) వాక్యాన్ని కూడా చేర్చు', 'Include Parallel English (KJV)')}
@@ -362,7 +362,7 @@ export function BibleVerseModal({
           {activeTab === 'curated' && (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-telugu-ui text-xs text-stone-600">
+                <p className="font-telugu-ui text-xs text-stone-600 dark:text-slate-300">
                   {t(
                     'మీ కూడిక సందర్భానికి తగిన బైబిల్ వాక్యాలను 1-ట్యాప్‌తో ఎంచుకోండి:',
                     'Recommended verses for church occasions (1-tap apply):',
@@ -371,7 +371,7 @@ export function BibleVerseModal({
                 <button
                   type="button"
                   onClick={() => setShowAllOccasions((prev) => !prev)}
-                  className="font-telugu-ui min-h-[44px] rounded-lg border border-stone-300 bg-stone-50 px-3 py-1 text-xs font-semibold text-stone-800 hover:bg-stone-100"
+                  className="font-telugu-ui min-h-[44px] rounded-lg border border-stone-300 bg-stone-50 px-3 py-1 text-xs font-semibold text-stone-800 hover:bg-stone-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                 >
                   {showAllOccasions
                     ? t('ఈ టెంప్లేట్ వాక్యాలు మాత్రమే', 'Filter to Current Template')
@@ -380,7 +380,7 @@ export function BibleVerseModal({
               </div>
 
               {curatedLoading ? (
-                <p className="py-6 text-center text-sm text-stone-500">
+                <p className="py-6 text-center text-sm text-stone-500 dark:text-slate-400">
                   {t('వాక్యాలు లోడ్ అవుతున్నాయి...', 'Loading curated verses...')}
                 </p>
               ) : (
@@ -388,21 +388,21 @@ export function BibleVerseModal({
                   {filteredCurated.map((preset) => (
                     <div
                       key={preset.id}
-                      className="rounded-xl border border-stone-200 bg-stone-50/70 p-3.5 transition hover:border-amber-400 hover:bg-amber-50/40"
+                      className="rounded-xl border border-stone-200 bg-stone-50/70 p-3.5 transition hover:border-amber-400 hover:bg-amber-50/40 dark:border-slate-700 dark:bg-slate-800/60 dark:hover:border-amber-400/70 dark:hover:bg-slate-800"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0 flex-1">
-                          <span className="inline-block rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">
+                          <span className="inline-block rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900 dark:bg-amber-950/70 dark:text-amber-200 dark:ring-1 dark:ring-amber-500/40">
                             {t(preset.labelTe, preset.labelEn)}
                           </span>
-                          <p className="font-telugu-ui mt-1.5 text-sm leading-relaxed text-stone-900">
+                          <p className="font-telugu-ui mt-1.5 text-sm leading-relaxed text-stone-900 dark:text-slate-100">
                             {formatVerseDisplayText(preset.selection.textTe, '“', '”')}
                           </p>
-                          <p className="font-telugu-ui mt-1 text-xs font-bold text-[#102447]">
+                          <p className="font-telugu-ui mt-1 text-xs font-bold text-[#102447] dark:text-amber-300">
                             {preset.selection.referenceTe} • {preset.selection.referenceEn}
                           </p>
                           {includeEnglish && preset.selection.textEn && (
-                            <p className="mt-1 text-xs italic text-stone-600">
+                            <p className="mt-1 text-xs italic text-stone-600 dark:text-slate-400">
                               {formatVerseDisplayText(preset.selection.textEn, '“', '”')}
                             </p>
                           )}
@@ -414,7 +414,7 @@ export function BibleVerseModal({
                             onSelectVerse(preset.selection, includeEnglish);
                             onClose();
                           }}
-                          className="font-telugu-ui inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl bg-[#102447] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#19376d]"
+                          className="font-telugu-ui inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl bg-[#102447] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#19376d] dark:bg-amber-400 dark:text-[#102447] dark:hover:bg-amber-300"
                         >
                           <Check className="h-4 w-4" aria-hidden="true" />
                           <span>{t('వాడండి', 'Use Verse')}</span>
@@ -439,11 +439,11 @@ export function BibleVerseModal({
                     'ఉదా: "yohanu 3:16", "keerthana 23:1", "John 3:16"',
                     'Search e.g. "yohanu 3:16", "keerthana 23:1", "John 3:16"',
                   )}
-                  className="font-telugu-ui min-h-[44px] flex-1 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm text-stone-900"
+                  className="font-telugu-ui min-h-[44px] flex-1 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm text-stone-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
                 />
                 <button
                   type="submit"
-                  className="font-telugu-ui inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#102447] px-4 py-2 text-xs font-bold text-white hover:bg-[#19376d] sm:text-sm"
+                  className="font-telugu-ui inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#102447] px-4 py-2 text-xs font-bold text-white hover:bg-[#19376d] sm:text-sm dark:bg-amber-400 dark:text-[#102447] dark:hover:bg-amber-300"
                 >
                   <Search className="h-4 w-4" aria-hidden="true" />
                   <span>{t('వెతుకు', 'Lookup')}</span>
@@ -460,7 +460,7 @@ export function BibleVerseModal({
                         setSelectedBookCode(book.code);
                         setSelectedChapter(1);
                       }}
-                      className="font-telugu-ui min-h-[44px] rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs font-semibold text-stone-800 hover:bg-amber-50"
+                      className="font-telugu-ui min-h-[44px] rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs font-semibold text-stone-800 hover:bg-amber-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-amber-400/60 dark:hover:bg-slate-700"
                     >
                       {book.nameTe} ({book.nameEn})
                     </button>
@@ -472,7 +472,7 @@ export function BibleVerseModal({
                 <div>
                   <label
                     htmlFor="bible-book-select"
-                    className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700"
+                    className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700 dark:text-slate-300"
                   >
                     {t('పుస్తకం (66 పుస్తకాలు)', 'Bible Book (66 Books)')}
                   </label>
@@ -483,7 +483,7 @@ export function BibleVerseModal({
                       setSelectedBookCode(e.target.value);
                       setSelectedChapter(1);
                     }}
-                    className="font-telugu-ui min-h-[44px] w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900"
+                    className="font-telugu-ui min-h-[44px] w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
                   >
                     {BIBLE_BOOKS.map((book) => (
                       <option key={book.code} value={book.code}>
@@ -496,7 +496,7 @@ export function BibleVerseModal({
                 <div>
                   <label
                     htmlFor="bible-chapter-select"
-                    className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700"
+                    className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700 dark:text-slate-300"
                   >
                     {t('అధ్యాయం', 'Chapter')}
                   </label>
@@ -504,7 +504,7 @@ export function BibleVerseModal({
                     id="bible-chapter-select"
                     value={selectedChapter}
                     onChange={(e) => setSelectedChapter(Number(e.target.value))}
-                    className="min-h-[44px] w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900"
+                    className="min-h-[44px] w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
                   >
                     {Array.from({ length: selectedBookMeta.chapters }, (_, i) => i + 1).map(
                       (ch) => (
@@ -518,8 +518,8 @@ export function BibleVerseModal({
               </div>
 
               {rangeStart !== null && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-300 bg-emerald-50 p-3">
-                  <span className="font-telugu-ui text-xs font-bold text-emerald-950">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-300 bg-emerald-50 p-3 dark:border-emerald-500/40 dark:bg-emerald-950/40">
+                  <span className="font-telugu-ui text-xs font-bold text-emerald-950 dark:text-emerald-100">
                     {t('ఎంచుకున్నది:', 'Selected:')}{' '}
                     {selectedBookMeta.nameTe} {selectedChapter}:
                     {rangeEnd && rangeEnd > rangeStart
@@ -533,14 +533,14 @@ export function BibleVerseModal({
                         setRangeStart(null);
                         setRangeEnd(null);
                       }}
-                      className="min-h-[44px] rounded-lg border border-stone-300 bg-white px-3 py-1 text-xs font-semibold text-stone-700"
+                      className="min-h-[44px] rounded-lg border border-stone-300 bg-white px-3 py-1 text-xs font-semibold text-stone-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                     >
                       {t('క్లియర్', 'Clear')}
                     </button>
                     <button
                       type="button"
                       onClick={handleApplySelectedRange}
-                      className="min-h-[44px] rounded-lg bg-emerald-700 px-3.5 py-1 text-xs font-bold text-white hover:bg-emerald-800"
+                      className="min-h-[44px] rounded-lg bg-emerald-700 px-3.5 py-1 text-xs font-bold text-white hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
                     >
                       {t('పోస్టర్‌లో వాడండి', 'Apply to Poster')}
                     </button>
@@ -551,14 +551,14 @@ export function BibleVerseModal({
               {bibleError && (
                 <div
                   role="alert"
-                  className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-medium text-amber-950"
+                  className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-medium text-amber-950 dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-100"
                 >
                   {bibleError}
                 </div>
               )}
 
               {bibleLoading ? (
-                <p className="py-6 text-center text-sm text-stone-500">
+                <p className="py-6 text-center text-sm text-stone-500 dark:text-slate-400">
                   {t('అధ్యాయం లోడ్ అవుతోంది...', 'Loading chapter verses...')}
                 </p>
               ) : (
@@ -575,18 +575,18 @@ export function BibleVerseModal({
                         onClick={() => handleVerseRowClick(v)}
                         className={`font-telugu-ui block w-full rounded-xl border p-3 text-left transition ${
                           isSelected
-                            ? 'border-[#102447] bg-[#102447]/5 ring-1 ring-[#102447]'
-                            : 'border-stone-200 bg-white hover:bg-stone-50'
+                            ? 'border-[#102447] bg-[#102447]/5 ring-1 ring-[#102447] dark:border-amber-400 dark:bg-amber-500/10 dark:ring-amber-400'
+                            : 'border-stone-200 bg-white hover:bg-stone-50 dark:border-slate-700 dark:bg-slate-800/70 dark:hover:bg-slate-800'
                         }`}
                       >
-                        <span className="mr-2 inline-block rounded bg-stone-200 px-1.5 py-0.5 text-xs font-bold text-stone-900">
+                        <span className="mr-2 inline-block rounded bg-stone-200 px-1.5 py-0.5 text-xs font-bold text-stone-900 dark:bg-slate-700 dark:text-amber-200">
                           {v.verse}
                         </span>
-                        <span className="text-sm leading-relaxed text-stone-900">
+                        <span className="text-sm leading-relaxed text-stone-900 dark:text-slate-100">
                           {v.textTe}
                         </span>
                         {includeEnglish && v.textEn && (
-                          <span className="mt-1 block text-xs italic text-stone-600">
+                          <span className="mt-1 block text-xs italic text-stone-600 dark:text-slate-400">
                             {v.textEn}
                           </span>
                         )}
@@ -600,7 +600,7 @@ export function BibleVerseModal({
 
           {activeTab === 'custom' && (
             <form onSubmit={handleApplyCustomVerse} className="space-y-3">
-              <p className="font-telugu-ui text-xs text-stone-600">
+              <p className="font-telugu-ui text-xs text-stone-600 dark:text-slate-300">
                 {t(
                   'BSI తెలుగు అనువాదం లేదా మీ స్వంత వాక్య భాగాన్ని ఇక్కడ పేస్ట్ చేసి సవరించవచ్చు.',
                   'Paste or edit traditional BSI Telugu phrasing or custom scripture text below.',
@@ -611,7 +611,7 @@ export function BibleVerseModal({
                 <div>
                   <label
                     htmlFor="custom-verse-ref-te"
-                    className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700"
+                    className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700 dark:text-slate-300"
                   >
                     {t('రిఫరెన్స్ (తెలుగు)', 'Reference (Telugu)')}
                   </label>
@@ -621,13 +621,13 @@ export function BibleVerseModal({
                     value={customRefTe}
                     onChange={(e) => setCustomRefTe(e.target.value)}
                     placeholder="యోహాను 3:16"
-                    className="font-telugu-ui min-h-[44px] w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900"
+                    className="font-telugu-ui min-h-[44px] w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="custom-verse-ref-en"
-                    className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700"
+                    className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700 dark:text-slate-300"
                   >
                     {t('రిఫరెన్స్ (English)', 'Reference (English)')}
                   </label>
@@ -637,7 +637,7 @@ export function BibleVerseModal({
                     value={customRefEn}
                     onChange={(e) => setCustomRefEn(e.target.value)}
                     placeholder="John 3:16"
-                    className="min-h-[44px] w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900"
+                    className="min-h-[44px] w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
                   />
                 </div>
               </div>
@@ -645,7 +645,7 @@ export function BibleVerseModal({
               <div>
                 <label
                   htmlFor="custom-verse-text-te"
-                  className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700"
+                  className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700 dark:text-slate-300"
                 >
                   {t('వాక్యం (తెలుగు)', 'Verse Text (Telugu)')}
                 </label>
@@ -655,14 +655,14 @@ export function BibleVerseModal({
                   required
                   value={customTextTe}
                   onChange={(e) => setCustomTextTe(e.target.value)}
-                  className="font-telugu-ui w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900"
+                  className="font-telugu-ui w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="custom-verse-text-en"
-                  className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700"
+                  className="font-telugu-ui mb-1 block text-xs font-semibold text-stone-700 dark:text-slate-300"
                 >
                   {t('ఆంగ్ల వాక్యం (ఐచ్ఛికం)', 'English Verse (Optional)')}
                 </label>
@@ -671,13 +671,13 @@ export function BibleVerseModal({
                   rows={2}
                   value={customTextEn}
                   onChange={(e) => setCustomTextEn(e.target.value)}
-                  className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900"
+                  className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
                 />
               </div>
 
               <button
                 type="submit"
-                className="font-telugu-ui min-h-[44px] w-full rounded-xl bg-[#102447] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#19376d]"
+                className="font-telugu-ui min-h-[44px] w-full rounded-xl bg-[#102447] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#19376d] dark:bg-amber-400 dark:text-[#102447] dark:hover:bg-amber-300"
               >
                 {t('ఈ వాక్యాన్ని పోస్టర్‌లో వాడండి', 'Apply Custom Verse')}
               </button>

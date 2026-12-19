@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* Self-hosted SIL OFL 1.1 Telugu Web Fonts (zero external CDN dependency) */
 @font-face {
