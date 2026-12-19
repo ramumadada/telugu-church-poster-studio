@@ -1,4 +1,19 @@
-import { BookOpen, HeartHandshake, Lock, ShieldCheck, Wifi, WifiOff, X } from 'lucide-react';
+import {
+  BookOpen,
+  Building2,
+  ExternalLink,
+  HeartHandshake,
+  Lock,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  ShieldCheck,
+  Wifi,
+  WifiOff,
+  X,
+} from 'lucide-react';
+import { OWNER_INFO } from '../lib/brand/ownerInfo';
 
 interface AboutLegalModalProps {
   isOpen: boolean;
@@ -92,6 +107,103 @@ export function AboutLegalModal({
                 )}
               </p>
             </div>
+          </div>
+
+          {/* Owner, Maintainer & Contact Details (Digital Flumbra) */}
+          <div className="space-y-2.5 rounded-2xl border border-amber-200 bg-amber-50/60 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-telugu-ui flex items-center gap-1.5 text-sm font-bold text-[#102447]">
+                <Building2 className="h-4 w-4 text-[#102447]" aria-hidden="true" />
+                <span>
+                  {t('నిర్మాణం, యాజమాన్యం & నిర్వహణ', 'Owner, Builder & Maintainer')}:{' '}
+                  {OWNER_INFO.companyName}
+                </span>
+              </h3>
+              <span className="rounded-full bg-[#102447] px-2.5 py-0.5 text-[10px] font-bold text-amber-200">
+                {OWNER_INFO.slogan}
+              </span>
+            </div>
+
+            <p className="font-telugu-ui text-xs leading-relaxed text-stone-700">
+              {t(OWNER_INFO.descriptionTe, OWNER_INFO.descriptionEn)}{' '}
+              {t('స్థాపన:', 'Founded')} {t(OWNER_INFO.foundedDisplayTe, OWNER_INFO.foundedDisplayEn)} •{' '}
+              {OWNER_INFO.founderName} ({OWNER_INFO.founderRole}).
+            </p>
+
+            <ul className="space-y-1.5 text-xs text-stone-800">
+              <li className="flex items-start gap-2">
+                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#102447]" aria-hidden="true" />
+                <span>{OWNER_INFO.addressSingleLine}</span>
+              </li>
+              <li className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <a
+                  href={OWNER_INFO.emailHref}
+                  className="inline-flex items-center gap-1.5 font-medium text-[#102447] underline decoration-[#102447]/30 underline-offset-2 hover:decoration-[#102447]"
+                >
+                  <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{OWNER_INFO.email}</span>
+                </a>
+                <a
+                  href={OWNER_INFO.phoneHref}
+                  className="inline-flex items-center gap-1.5 font-medium text-[#102447] underline decoration-[#102447]/30 underline-offset-2 hover:decoration-[#102447]"
+                >
+                  <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{OWNER_INFO.phoneDisplay}</span>
+                </a>
+                <a
+                  href={OWNER_INFO.whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-semibold text-emerald-800 underline decoration-emerald-700/40 underline-offset-2 hover:decoration-emerald-800"
+                >
+                  <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>WhatsApp: {OWNER_INFO.whatsappDisplay}</span>
+                </a>
+              </li>
+            </ul>
+
+            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              <a
+                href={OWNER_INFO.websiteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#102447]/25 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#102447] hover:bg-stone-50"
+              >
+                <span>{t('వెబ్‌సైట్', 'Website')}</span>
+                <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+              </a>
+              {OWNER_INFO.socialLinks.map((profile) => (
+                <a
+                  key={profile.id}
+                  href={profile.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={profile.ariaLabel}
+                  className="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-[11px] font-medium text-stone-800 hover:border-[#102447] hover:text-[#102447]"
+                >
+                  <span>{profile.label}</span>
+                  <span className="text-stone-500">({profile.handle})</span>
+                </a>
+              ))}
+              <a
+                href={OWNER_INFO.founderLinkedInUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-[11px] font-medium text-stone-700 hover:border-[#102447] hover:text-[#102447]"
+              >
+                <span>Founder LinkedIn</span>
+              </a>
+            </div>
+
+            <p className="border-t border-amber-200/80 pt-2 text-[11px] font-semibold text-stone-700">
+              {OWNER_INFO.copyrightText}{' '}
+              <span className="font-normal text-stone-600">
+                {t(
+                  'యాప్ కోడ్ & డిజైన్ మాత్రమే — బైబిల్ & ఫాంట్లు వాటి ఓపెన్ లైసెన్స్ కిందే ఉంటాయి.',
+                  'App source code & studio UI only; Bible texts and fonts remain under their upstream open licenses.',
+                )}
+              </span>
+            </p>
           </div>
 
           {/* Scripture & Font Open Licenses */}

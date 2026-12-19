@@ -140,6 +140,18 @@ describe('Technical SEO, Crawlers, Discovery & Edge Headers', () => {
     expect(
       doc.querySelector('meta[name="mobile-web-app-capable"]')?.getAttribute('content'),
     ).toBe('yes');
+    expect(doc.querySelector('meta[name="author"]')?.getAttribute('content')).toBe(
+      'Digital Flumbra',
+    );
+    expect(doc.querySelector('meta[name="creator"]')?.getAttribute('content')).toBe(
+      'Digital Flumbra',
+    );
+    expect(doc.querySelector('meta[name="publisher"]')?.getAttribute('content')).toBe(
+      'Digital Flumbra',
+    );
+    expect(doc.querySelector('meta[name="copyright"]')?.getAttribute('content')).toContain(
+      '© 2026 Digital Flumbra',
+    );
 
     // Canonical & hreflang alternates
     const canonical = doc.querySelector('link[rel="canonical"]');

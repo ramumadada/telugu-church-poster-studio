@@ -28,3 +28,14 @@ Base URL: https://teluguchurchposters.dpdns.org/
 - **Self-Hosted Telugu Web Fonts:** SIL Open Font License 1.1 (`Anek Telugu`, `Noto Sans Telugu`, `Ramabhadra`, `Mandali`, `Peddana`).
 - **Optional Online Background Sources:** Wikimedia Commons (Creative Commons / Public Domain) and Lorem Picsum, paired with 8 built-in offline CC0 SVG scenic backdrops.
 - **FCRA & Non-Commercial Compliance:** ₹0 free ministry tool with zero donations, zero fundraising links, and zero server-side tracking of church assets.
+
+## Owner, Builder & Maintainer
+
+- **Organization:** Digital Flumbra ("Building brands") — Founded July 11, 2026 (Founder & Strategy: Ramu Madadha)
+- **Website:** https://digitalflumbra.netlify.app/
+- **Address:** 5-104, Yallayyapeta, Thondangi Mandal, Kakinada, Andhra Pradesh, India - 533408
+- **Email:** digitalflumbra@gmail.com
+- **Phone:** +91 62815 42107
+- **WhatsApp Support:** https://wa.me/917729073663 (+91 77290 73663)
+- **Official Social Profiles:** Instagram (`https://www.instagram.com/digital_flumbra`), YouTube (`https://youtube.com/@DigitalFlumbra`), LinkedIn (`https://www.linkedin.com/company/digital-flumbra`), X (`https://x.com/digitalflumbra`), Facebook Messenger (`https://www.facebook.com/messages/t/61591630150224/`)
+- **Copyright:** © 2026 Digital Flumbra. All rights reserved. (Bible texts and Telugu web fonts retain their respective open licenses listed above.)

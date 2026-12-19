@@ -14,6 +14,7 @@ import {
   PosterPreviewCard,
   StructuredFieldsEditor,
   StudioAeoGrowthSection,
+  StudioFooter,
   TemplatePicker,
   WebViewBanner,
 } from './components';
@@ -615,7 +616,7 @@ export function App() {
   }, [artifact, renderNow, t]);
 
   return (
-    <div className="min-h-screen bg-stone-50 pb-24 text-stone-900 lg:pb-10">
+    <div className="min-h-screen bg-stone-50 text-stone-900">
       <BilingualHeader
         uiLang={uiLang}
         onChangeUiLang={setUiLang}
@@ -818,6 +819,8 @@ export function App() {
           activeConfig={activeConfig}
         />
       </main>
+
+      <StudioFooter onOpenLegal={() => setIsAboutOpen(true)} t={t} />
 
       {/* Mobile Sticky Bottom 1-Tap Thumb Dock (WhatsApp Quick Send, Save, Preview) */}
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-amber-200 bg-white/95 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">

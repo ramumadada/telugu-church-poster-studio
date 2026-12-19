@@ -205,6 +205,16 @@ describe('GEO, AEO, llms.txt & Schema.org Structured Data', () => {
     // Zero fake metrics or ratings
     expect(llmsFull).not.toMatch(/aggregateRating|ratingValue|reviewCount/i);
     expect(llmsFull).not.toMatch(/\b\d{1,3},\d{3}\+\s*(churches|users|pastors)/i);
+
+    // Owner, maintainer, contact & social profiles
+    expect(llmsFull).toContain('Digital Flumbra');
+    expect(llmsFull).toContain('digitalflumbra@gmail.com');
+    expect(llmsFull).toContain('https://digitalflumbra.netlify.app/');
+    expect(llmsFull).toContain('https://www.instagram.com/digital_flumbra');
+    expect(llmsFull).toContain('https://youtube.com/@DigitalFlumbra');
+    expect(llmsFull).toContain('https://www.linkedin.com/company/digital-flumbra');
+    expect(llmsFull).toContain('https://x.com/digitalflumbra');
+    expect(llmsFull).toContain('© 2026 Digital Flumbra. All rights reserved.');
   });
 
   it('embeds valid multi-graph JSON-LD with all 6 schema.org entities and zero fake aggregateRating/review in index.html', async () => {
@@ -236,7 +246,7 @@ describe('GEO, AEO, llms.txt & Schema.org Structured Data', () => {
     expect(Array.isArray(primary['@graph'])).toBe(true);
 
     const graph = primary['@graph'] ?? [];
-    expect(graph).toHaveLength(6);
+    expect(graph).toHaveLength(7);
 
     // 1. WebApplication + SoftwareApplication
     const appNode = graph.find(
@@ -258,15 +268,45 @@ describe('GEO, AEO, llms.txt & Schema.org Structured Data', () => {
     expect((appNode?.publisher as Record<string, unknown> | undefined)?.['@id']).toBe(
       `${BASE_ID}organization`,
     );
+    expect((appNode?.creator as Record<string, unknown> | undefined)?.['@id']).toBe(
+      `${BASE_ID}digital-flumbra`,
+    );
+    expect((appNode?.maintainer as Record<string, unknown> | undefined)?.['@id']).toBe(
+      `${BASE_ID}digital-flumbra`,
+    );
+    expect((appNode?.copyrightHolder as Record<string, unknown> | undefined)?.['@id']).toBe(
+      `${BASE_ID}digital-flumbra`,
+    );
+    expect(appNode?.copyrightYear).toBe(2026);
 
-    // 2. Organization
-    const orgNode = graph.find((n) => hasType(n, 'Organization'));
+    // 2. Organization (Product Brand)
+    const orgNode = graph.find((n) => n['@id'] === `${BASE_ID}organization`);
     expect(orgNode, 'Missing Organization node').toBeDefined();
-    expect(orgNode?.['@id']).toBe(`${BASE_ID}organization`);
     expect(orgNode?.knowsLanguage).toEqual(['te', 'en']);
     expect((orgNode?.logo as Record<string, unknown> | undefined)?.url).toBe(
       `${CANONICAL_URL}icons/icon-512.png`,
     );
+    expect((orgNode?.parentOrganization as Record<string, unknown> | undefined)?.['@id']).toBe(
+      `${BASE_ID}digital-flumbra`,
+    );
+
+    // 2b. Organization (Legal Owner / Maintainer: Digital Flumbra)
+    const ownerNode = graph.find((n) => n['@id'] === `${BASE_ID}digital-flumbra`);
+    expect(ownerNode, 'Missing Digital Flumbra Organization node').toBeDefined();
+    expect(ownerNode?.name).toBe('Digital Flumbra');
+    expect(ownerNode?.url).toBe('https://digitalflumbra.netlify.app/');
+    expect(ownerNode?.foundingDate).toBe('2026-07-11');
+    expect(ownerNode?.email).toBe('digitalflumbra@gmail.com');
+    expect(ownerNode?.telephone).toBe('+91 62815 42107');
+    expect((ownerNode?.address as Record<string, unknown> | undefined)?.addressLocality).toBe(
+      'Kakinada',
+    );
+    const sameAs = ownerNode?.sameAs as string[] | undefined;
+    expect(sameAs).toContain('https://www.instagram.com/digital_flumbra');
+    expect(sameAs).toContain('https://youtube.com/@DigitalFlumbra');
+    expect(sameAs).toContain('https://www.linkedin.com/company/digital-flumbra');
+    expect(sameAs).toContain('https://x.com/digitalflumbra');
+    expect(sameAs).toContain('https://www.facebook.com/messages/t/61591630150224/');
 
     // 3. WebSite
     const websiteNode = graph.find((n) => hasType(n, 'WebSite'));
@@ -344,6 +384,11 @@ describe('GEO, AEO, llms.txt & Schema.org Structured Data', () => {
     expect(rootText).toContain('A/B Comparison Studio');
     expect(root?.querySelectorAll('details')).toHaveLength(7);
     expect(root?.querySelector('noscript')).not.toBeNull();
+    const ssrFooter = root?.querySelector('footer');
+    expect(ssrFooter).not.toBeNull();
+    expect(ssrFooter?.textContent).toContain('Digital Flumbra');
+    expect(ssrFooter?.textContent).toContain('digitalflumbra@gmail.com');
+    expect(ssrFooter?.textContent).toContain('© 2026 Digital Flumbra. All rights reserved.');
     expect(doc.querySelector('script[type="module"][src="/src/main.tsx"]')).not.toBeNull();
   });
 });

@@ -205,3 +205,23 @@ Defined in `src/lib/telugu/` and `src/lib/poster/textLayout.ts`:
 - **Self-Hosted Telugu Fonts:** **SIL Open Font License 1.1 (OFL-1.1)** — `Anek Telugu`, `Noto Sans Telugu`, `Ramabhadra`, `Mandali`, `Peddana` (see `/fonts/LICENSES.txt`).
 - **Background Sources:** 8 built-in offline CC0 SVG scenic backdrops plus optional online search via Wikimedia Commons (Creative Commons / Public Domain) and Lorem Picsum.
 - **Zero Financial / FCRA Solicitations:** Non-commercial ₹0 ministry utility containing zero donations, zero subscriptions, zero ads, and zero forced tracking.
+
+---
+
+## 11. Owner, Builder, Maintainer & Contact (Digital Flumbra)
+
+- **Legal Owner / Maintainer:** Digital Flumbra (*"Building brands"*) — Social Media, SEO, Local Search, Branding & Web Development Agency
+- **Founded:** July 11, 2026
+- **Founder & Strategy:** Ramu Madadha (`https://www.linkedin.com/in/ramumadadha/`)
+- **Official Website:** `https://digitalflumbra.netlify.app/` (Contact anchor: `https://digitalflumbra.netlify.app/#contact`)
+- **Registered Address:** 5-104, Yallayyapeta, Thondangi Mandal, Kakinada, Andhra Pradesh, India - 533408
+- **Email:** `digitalflumbra@gmail.com`
+- **Phone:** `+91 62815 42107`
+- **WhatsApp Support:** `+91 77290 73663` (`https://wa.me/917729073663`)
+- **Official Social Media Handles:**
+  - Instagram: `https://www.instagram.com/digital_flumbra` (`@digital_flumbra`)
+  - YouTube: `https://youtube.com/@DigitalFlumbra` (`@DigitalFlumbra`)
+  - LinkedIn (Company): `https://www.linkedin.com/company/digital-flumbra`
+  - X (Twitter): `https://x.com/digitalflumbra` (`@digitalflumbra`)
+  - Facebook Messenger: `https://www.facebook.com/messages/t/61591630150224/`
+- **Copyright Notice:** `© 2026 Digital Flumbra. All rights reserved.` Applies to the studio source code, UI, and branding; upstream IRV Telugu Bible (CC BY-SA 4.0), English KJV (Public Domain), and Telugu fonts (SIL OFL 1.1) retain their respective open licenses. Exported church posters remain 100% watermark-free.
